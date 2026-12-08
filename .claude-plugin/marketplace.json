@@ -1,0 +1,14 @@
+{
+  "name": "codexminimal",
+  "description": "CodexMinimal harness for intent-driven delivery, phase planning, and machine-checked QA evidence.",
+  "owner": {
+    "name": "CodexMinimal"
+  },
+  "plugins": [
+    {
+      "name": "codexminimal",
+      "source": ".",
+      "description": "Routing, IDSD, phase orchestration, indexing, profile skills, and TaskCompleted plus commit-time QA gates."
+    }
+  ]
+}

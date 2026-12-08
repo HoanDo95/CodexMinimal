@@ -223,6 +223,7 @@ run_target_install_smoke() {
 
   if CODEX_HOME="$tmp_home/.codex" \
       OPENCODE_HOME="$tmp_home/.config/opencode" \
+      CLAUDE_HOME="$tmp_home/.claude" \
       CODEXMINIMAL_TARGET="$target" \
       CODEXMINIMAL_INSTALL_PROFILES="$profiles" \
       CODEXMINIMAL_SKIP_READINESS=1 \
@@ -239,7 +240,8 @@ run_target_install_smoke() {
   case "$target" in
     codex) expected_dirs="$tmp_home/.codex/skills" ;;
     opencode) expected_dirs="$tmp_home/.config/opencode/skills" ;;
-    all) expected_dirs="$tmp_home/.codex/skills $tmp_home/.config/opencode/skills" ;;
+    claude) expected_dirs="$tmp_home/.claude/skills" ;;
+    all) expected_dirs="$tmp_home/.codex/skills $tmp_home/.config/opencode/skills $tmp_home/.claude/skills" ;;
   esac
 
   local dir
@@ -277,11 +279,37 @@ run_target_install_smoke() {
     fi
   done
 
-  if [[ "$target" == "codex" && -e "$tmp_home/.config/opencode/skills" ]]; then
-    fail "$label install unexpectedly created OpenCode skills dir"
-  elif [[ "$target" == "opencode" && -e "$tmp_home/.codex/skills" ]]; then
-    fail "$label install unexpectedly created Codex skills dir"
-  else
+  if [[ "$target" == "opencode" || "$target" == "all" ]]; then
+    if [[ -f "$tmp_home/.config/opencode/plugins/codexminimal/package.json" \
+        && -f "$tmp_home/.config/opencode/plugins/codexminimal/src/index.ts" ]]; then
+      pass "$label install includes the OpenCode QA plugin"
+    else
+      fail "$label install missing the OpenCode QA plugin"
+    fi
+    if [[ -f "$tmp_home/.config/opencode/commands/codexminimal/qa.md" ]]; then
+      pass "$label install includes OpenCode commands"
+    else
+      fail "$label install missing OpenCode commands"
+    fi
+  fi
+
+  local unexpected_dirs=""
+  case "$target" in
+    codex) unexpected_dirs="$tmp_home/.config/opencode/skills $tmp_home/.claude/skills" ;;
+    opencode) unexpected_dirs="$tmp_home/.codex/skills $tmp_home/.claude/skills" ;;
+    claude) unexpected_dirs="$tmp_home/.codex/skills $tmp_home/.config/opencode/skills" ;;
+    all) unexpected_dirs="" ;;
+  esac
+
+  local unexpected_dir
+  local leaked=0
+  for unexpected_dir in $unexpected_dirs; do
+    if [[ -e "$unexpected_dir" ]]; then
+      fail "$label install unexpectedly created $unexpected_dir"
+      leaked=1
+    fi
+  done
+  if [[ "$leaked" -eq 0 ]]; then
     pass "$label install touches only target skills dir(s)"
   fi
 
@@ -451,6 +479,30 @@ EOF
 
   printf '# Tracker\n\nNo verdict here.\n' > "$tmp_home/none-tracker.md"
 
+  cat > "$tmp_home/multi-tracker.md" <<'EOF'
+# Tracker
+
+## Phase 1
+
+### QA verdict
+
+- Verdict: PASS
+- AC-coverage: 1/1
+- Affected flows: checkout
+- Error-prone edge cases: empty cart
+- Test gaps: none
+
+## Phase 2
+
+### QA verdict
+
+- Verdict: FAIL
+- AC-coverage: 1/2
+- Affected flows: refund
+- Error-prone edge cases: partial refund
+- Test gaps: refund negative path
+EOF
+
   if python3 scripts/validate_qa_verdict.py \
       --tracker "$tmp_home/pass-tracker.md" --require-pass >/dev/null; then
     pass "QA verdict helper accepts a PASS tracker with --require-pass"
@@ -467,6 +519,125 @@ EOF
     pass "QA verdict helper rejects a tracker without a verdict"
   fi
 
+  if python3 scripts/validate_qa_verdict.py \
+      --tracker "$tmp_home/multi-tracker.md" --phase "Phase 1" --require-pass >/dev/null 2>&1; then
+    pass "QA verdict helper accepts a PASS phase section"
+  else
+    fail "QA verdict helper rejected a PASS phase section"
+  fi
+
+  if python3 scripts/validate_qa_verdict.py \
+      --tracker "$tmp_home/multi-tracker.md" --phase "Phase 2" --require-pass >/dev/null 2>&1; then
+    fail "QA verdict helper accepted a FAIL phase section"
+  else
+    pass "QA verdict helper rejects a FAIL phase section"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
+run_opencode_project_smoke() {
+  local tmp_home
+  local project
+  tmp_home="$(mktemp -d "/tmp/codexminimal-oc-project-XXXXXX")"
+  project="$tmp_home/project"
+  mkdir -p "$project"
+
+  if OPENCODE_HOME="$tmp_home/.config/opencode" \
+      CODEXMINIMAL_INSTALL_PROFILES="nestjs" \
+      CODEXMINIMAL_SKIP_READINESS=1 \
+      bash install.sh --target opencode --project "$project" >/dev/null 2>&1; then
+    pass "OpenCode project install succeeds"
+  else
+    fail "OpenCode project install failed"
+    rm -rf "$tmp_home"
+    return
+  fi
+
+  if [[ -f "$project/.opencode/skills/task-router/SKILL.md" \
+      && -f "$project/.opencode/skills/nestjs-tdd-builder/SKILL.md" \
+      && -f "$project/.opencode/plugins/codexminimal/package.json" \
+      && -f "$project/.opencode/commands/codexminimal/qa.md" ]]; then
+    pass "OpenCode project install writes scoped skills, plugin, and commands"
+  else
+    fail "OpenCode project install missing scoped assets"
+  fi
+
+  if [[ ! -e "$tmp_home/.config/opencode" ]]; then
+    pass "OpenCode project install leaves the global config untouched"
+  else
+    fail "OpenCode project install wrote to the global config"
+  fi
+
+  if CODEXMINIMAL_SKIP_READINESS=1 \
+      bash uninstall.sh --target opencode --project "$project" >/dev/null 2>&1 \
+      && [[ ! -e "$project/.opencode/skills/task-router" \
+      && ! -e "$project/.opencode/plugins/codexminimal" ]]; then
+    pass "OpenCode project uninstall removes scoped assets"
+  else
+    fail "OpenCode project uninstall left scoped assets"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
+run_claude_hook_smoke() {
+  local tmp_home
+  tmp_home="$(mktemp -d "/tmp/codexminimal-claude-hook-XXXXXX")"
+  mkdir -p "$tmp_home/docs/codexminimal/trackers"
+
+  cat > "$tmp_home/docs/codexminimal/current-work.json" <<'EOF'
+{"version": 1, "trackerPath": "docs/codexminimal/trackers/tracker.md", "currentStage": "execution", "currentPhase": "Phase 1"}
+EOF
+
+  cat > "$tmp_home/docs/codexminimal/trackers/tracker.md" <<'EOF'
+# Tracker
+
+## Phase 1
+
+### QA verdict
+
+- Verdict: PASS
+- AC-coverage: 1/1
+- Affected flows: checkout
+- Error-prone edge cases: empty cart
+- Test gaps: none
+EOF
+
+  local hook="scripts/claude/qa_verdict_hook.py"
+
+  if printf '{"cwd":"%s","task_subject":"Phase 1: implement","hook_event_name":"TaskCompleted"}' "$tmp_home" \
+      | python3 "$hook" | grep -q "decision"; then
+    fail "Claude hook blocked a task with a PASS verdict"
+  else
+    pass "Claude hook allows a task with a PASS verdict"
+  fi
+
+  local commit_hook="scripts/claude/commit_gate_hook.py"
+
+  if printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"git commit -m ok"}}' "$tmp_home" \
+      | python3 "$commit_hook" | grep -q "permissionDecision"; then
+    fail "Claude commit gate blocked a commit with a PASS verdict"
+  else
+    pass "Claude commit gate allows a commit with a PASS verdict"
+  fi
+
+  sed -i 's/Verdict: PASS/Verdict: FAIL/' "$tmp_home/docs/codexminimal/trackers/tracker.md"
+
+  if printf '{"cwd":"%s","task_subject":"Phase 1: implement","hook_event_name":"TaskCompleted"}' "$tmp_home" \
+      | python3 "$hook" | grep -q '"decision": "block"'; then
+    pass "Claude hook blocks a task with a FAIL verdict"
+  else
+    fail "Claude hook did not block a task with a FAIL verdict"
+  fi
+
+  if printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"git commit -m bad"}}' "$tmp_home" \
+      | python3 "$commit_hook" | grep -q '"permissionDecision": "deny"'; then
+    pass "Claude commit gate blocks a commit with a FAIL verdict"
+  else
+    fail "Claude commit gate did not block a commit with a FAIL verdict"
+  fi
+
   rm -rf "$tmp_home"
 }
 
@@ -478,6 +649,16 @@ check_file README.md
 check_file install.sh
 check_file uninstall.sh
 check_file .codex-plugin/plugin.json
+check_file .claude-plugin/plugin.json
+check_file .claude-plugin/marketplace.json
+check_file hooks/hooks.json
+check_file scripts/claude/qa_verdict_hook.py
+check_file scripts/claude/commit_gate_hook.py
+check_file opencode-plugin/package.json
+check_file opencode-plugin/src/index.ts
+check_file opencode-commands/qa.md
+check_file opencode-commands/verify.md
+check_file opencode-commands/idsd.md
 check_file templates/AGENTS.md
 check_nonempty_file README.md
 check_nonempty_file docs/idsd-architecture-report.html
@@ -609,6 +790,7 @@ DOCS=(
   docs/evals.md
   docs/tool-adapter-playbook.md
   docs/opencode-adapter.md
+  docs/claude-code-adapter.md
   docs/review-policy.md
   docs/benchmark.md
   docs/artifacts.md
@@ -675,6 +857,8 @@ PY_SCRIPTS=(
   scripts/bootstrap_docs_ai.py
   scripts/validate_context_map.py
   scripts/validate_qa_verdict.py
+  scripts/claude/qa_verdict_hook.py
+  scripts/claude/commit_gate_hook.py
   scripts/bootstrap_harness_runtime.py
   scripts/validate_harness_runtime.py
   scripts/render_index_stubs.py
@@ -737,6 +921,10 @@ if command -v python3 >/dev/null 2>&1; then
   check_json_file templates/docs-codexminimal/artifact-registry.json
   check_json_file templates/docs-codexminimal/telemetry.json
 check_json_file .codex-plugin/plugin.json
+check_json_file .claude-plugin/plugin.json
+check_json_file .claude-plugin/marketplace.json
+check_json_file hooks/hooks.json
+check_json_file opencode-plugin/package.json
 check_json_file skills/task-router/assets/router-output.schema.json
   check_json_file skills/idsd-orchestrator/assets/idsd-output.schema.json
   check_json_file skills/project-init/assets/init-output.schema.json
@@ -769,6 +957,8 @@ if command -v python3 >/dev/null 2>&1; then
   run_idsd_scaffold_smoke
   run_idsd_trace_smoke
   run_qa_verdict_smoke
+  run_claude_hook_smoke
+  run_opencode_project_smoke
 else
   warn "python3 not found, skipped IDSD helper smokes"
 fi
@@ -850,6 +1040,32 @@ fi
 rm -rf "$TMP_MAT"
 
 echo
+echo "== Claude Code Plugin Validation =="
+
+if command -v claude >/dev/null 2>&1; then
+  if claude plugin validate "$PWD" >/dev/null 2>&1; then
+    pass "claude plugin validate accepts the plugin marketplace"
+  else
+    fail "claude plugin validate rejected the plugin marketplace"
+  fi
+else
+  warn "claude CLI not found, skipped claude plugin validation"
+fi
+
+echo
+echo "== OpenCode Plugin Typecheck =="
+
+if [[ -x opencode-plugin/node_modules/.bin/tsc ]]; then
+  if (cd opencode-plugin && ./node_modules/.bin/tsc --noEmit >/dev/null 2>&1); then
+    pass "opencode-plugin typechecks with tsc"
+  else
+    fail "opencode-plugin has TypeScript errors"
+  fi
+else
+  warn "opencode-plugin deps not installed; run npm install --prefix opencode-plugin to enable typecheck"
+fi
+
+echo
 echo "== Install Smoke Tests =="
 
 run_install_smoke "core" "" ""
@@ -857,6 +1073,7 @@ run_install_smoke "nestjs" "nestjs" "" "${NESTJS_PROFILE_SKILLS[@]}"
 run_install_smoke "rust" "rust" "" "${RUST_PROFILE_SKILLS[@]}"
 run_install_smoke "nestjs-rust" "nestjs,rust" "" "${NESTJS_PROFILE_SKILLS[@]}" "${RUST_PROFILE_SKILLS[@]}"
 run_target_install_smoke "opencode-core" "opencode" ""
+run_target_install_smoke "claude-core" "claude" ""
 run_target_install_smoke "all-profiles" "all" "nestjs,rust" "${NESTJS_PROFILE_SKILLS[@]}" "${RUST_PROFILE_SKILLS[@]}"
 
 echo

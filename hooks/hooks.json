@@ -1,0 +1,30 @@
+{
+  "description": "CodexMinimal QA gate: keep a task open or block a commit until the active phase tracker has a PASS post-execution QA verdict.",
+  "hooks": {
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/claude/qa_verdict_hook.py"],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/claude/commit_gate_hook.py"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

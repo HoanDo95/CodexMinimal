@@ -5,6 +5,8 @@ The tracker must contain a QA verdict section produced from ticket AC plus
 the PR diff. Structure-only mode checks the block exists with the required
 fields. ``--require-pass`` additionally gates phase completion: only a PASS
 verdict is accepted, FAIL/BLOCKED must be fixed and re-verified.
+``--phase`` narrows the check to one phase section so a PASS from an earlier
+phase cannot satisfy a later one.
 """
 
 import argparse
@@ -16,6 +18,22 @@ from pathlib import Path
 def check(pattern: str, text: str, message: str, errors: list[str]) -> None:
     if not re.search(pattern, text, re.IGNORECASE | re.MULTILINE):
         errors.append(message)
+
+
+def slice_phase(text: str, phase: str) -> str | None:
+    heading = re.compile(
+        rf"^(#{{1,6}})\s*{re.escape(phase)}\b.*$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    match = heading.search(text)
+    if not match:
+        return None
+    level = len(match.group(1))
+    next_heading = re.compile(rf"^#{{1,{level}}}\s+\S", re.MULTILINE).search(
+        text, match.end()
+    )
+    end = next_heading.start() if next_heading else len(text)
+    return text[match.start() : end]
 
 
 def validate_tracker(text: str, errors: list[str]) -> str:
@@ -68,6 +86,11 @@ def main() -> int:
         action="store_true",
         help="Exit non-zero unless the verdict is PASS",
     )
+    parser.add_argument(
+        "--phase",
+        default="",
+        help="Validate only the section for this phase, such as 'Phase 2'",
+    )
     args = parser.parse_args()
 
     path = Path(args.tracker)
@@ -79,8 +102,16 @@ def main() -> int:
         print(f"FAIL: tracker file is empty: {path}")
         return 1
 
+    scope = text
+    if args.phase:
+        section = slice_phase(text, args.phase)
+        if section is None:
+            print(f"FAIL: tracker has no section for {args.phase}")
+            return 1
+        scope = section
+
     errors: list[str] = []
-    verdict = validate_tracker(text, errors)
+    verdict = validate_tracker(scope, errors)
     for error in errors:
         print(f"FAIL: {error}")
     if errors:
@@ -90,7 +121,8 @@ def main() -> int:
         print(f"FAIL: QA verdict is {verdict}; fix and re-verify, do not advance")
         return 1
 
-    print(f"QA verdict is valid: {verdict or 'stated'}")
+    label = f"{args.phase} " if args.phase else ""
+    print(f"QA verdict is valid: {label}{verdict or 'stated'}")
     return 0
 
 

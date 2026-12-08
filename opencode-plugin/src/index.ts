@@ -1,0 +1,218 @@
+import { existsSync, readFileSync } from "node:fs"
+import { homedir } from "node:os"
+import { isAbsolute, join } from "node:path"
+import { spawnSync } from "node:child_process"
+import { Plugin } from "@opencode/plugin"
+
+type QaStatus =
+  | { active: false }
+  | { active: true; pass: boolean; phase: string; detail: string; degraded?: boolean }
+
+const COMMIT_RE = /\bgit\b[^\n;&|]*\bcommit\b/
+const PYTHON = process.env.CODEXMINIMAL_PYTHON ?? "python3"
+
+function findRuntimeDir(start: string): string | undefined {
+  let current = start
+  for (;;) {
+    if (existsSync(join(current, "docs", "codexminimal", "current-work.json"))) return current
+    const parent = join(current, "..")
+    if (parent === current) return undefined
+    current = parent
+  }
+}
+
+function readJson(path: string): Record<string, unknown> | undefined {
+  try {
+    const value = JSON.parse(readFileSync(path, "utf8"))
+    return value && typeof value === "object" ? (value as Record<string, unknown>) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function findValidator(root: string): string | undefined {
+  const configured = process.env.CODEXMINIMAL_VALIDATOR
+  const candidates = [
+    configured,
+    join(homedir(), ".config", "opencode", "skills", "repo-phase-orchestrator", "scripts", "validate_qa_verdict.py"),
+    join(homedir(), ".codex", "skills", "repo-phase-orchestrator", "scripts", "validate_qa_verdict.py"),
+    join(root, "scripts", "validate_qa_verdict.py"),
+  ]
+  return candidates.find((candidate) => candidate && existsSync(candidate))
+}
+
+export function qaStatus(directory: string): QaStatus {
+  const root = findRuntimeDir(directory)
+  if (!root) return { active: false }
+
+  const state = readJson(join(root, "docs", "codexminimal", "current-work.json"))
+  if (!state) return { active: false }
+
+  const tracker = typeof state.trackerPath === "string" ? state.trackerPath.trim() : ""
+  const phase = typeof state.currentPhase === "string" ? state.currentPhase.trim() : ""
+  if (!tracker || !phase) return { active: false }
+
+  const trackerPath = isAbsolute(tracker) ? tracker : join(root, tracker)
+  if (!existsSync(trackerPath)) return { active: false }
+
+  const validator = findValidator(root)
+  if (!validator) {
+    return {
+      active: true,
+      pass: true,
+      phase,
+      detail: "QA validator not found; gate is degraded",
+      degraded: true,
+    }
+  }
+
+  const result = spawnSync(
+    PYTHON,
+    [validator, "--tracker", trackerPath, "--phase", phase, "--require-pass"],
+    { encoding: "utf8", timeout: 5_000 },
+  )
+
+  if (result.error) {
+    return {
+      active: true,
+      pass: true,
+      phase,
+      detail: `QA validator could not run: ${result.error.message}`,
+      degraded: true,
+    }
+  }
+
+  return {
+    active: true,
+    pass: result.status === 0,
+    phase,
+    detail: (result.stdout || result.stderr || "").trim(),
+  }
+}
+
+const SENIOR_QA_SYSTEM = `You are the CodexMinimal Senior QA gate.
+
+Read the ticket acceptance criteria and the PR or working diff. Map every AC to
+the code that implements it. List affected flows, error-prone edge cases, and
+covered vs missing tests. Never pass on happy-path green alone: negative,
+permission, concurrency, idempotency, contract, and migration/env paths must be
+called out when relevant.
+
+Return: AC-coverage table, affected flows, error-prone edge cases, test gaps,
+and a verdict of PASS, FAIL, or BLOCKED with required changes. Do not edit files.`
+
+const VERIFIER_SYSTEM = `You are the CodexMinimal Verifier.
+
+Prove behavior and safety claims with commands, tests, or inspection. Run the
+repository's native checks. Record the exact commands, exit codes, and output
+that matters. Include contract/e2e and migration/env parity evidence when API,
+DB, auth, or config changed. Report coverage gaps and server-parity risks
+explicitly. Do not claim done without evidence and do not edit production code.`
+
+const REVIEWER_SYSTEM = `You are the CodexMinimal Reviewer.
+
+Find regressions, policy violations, missing tests, and unsafe assumptions.
+Report findings in severity order with file and line references. Return a
+verdict of APPROVE, REQUEST CHANGES, or BLOCKED with required changes, test gaps,
+and protected-file concerns. Do not modify files.`
+
+export default Plugin.define({
+  id: "codexminimal.qa-gate",
+  async setup(ctx) {
+    await ctx.permission.hook("evaluate", async (event) => {
+      try {
+        const agent = String(event.agent ?? "")
+        const command = event.resources.join(" ")
+
+        if (agent === "codexminimal-reviewer" && (event.action === "edit" || event.action === "shell")) {
+          event.effect = "deny"
+          event.message = "CodexMinimal reviewer is findings-only: no edits and no shell commands."
+          return
+        }
+        if (agent === "codexminimal-verifier" && event.action === "edit") {
+          event.effect = "deny"
+          event.message = "CodexMinimal verifier reports evidence; it does not edit files."
+          return
+        }
+        if (agent === "codexminimal-senior-qa") {
+          if (event.action === "edit") {
+            event.effect = "deny"
+            event.message = "CodexMinimal senior QA is read-only."
+            return
+          }
+          if (event.action === "shell" && !/(^|[;&|]\s*)git\s+(diff|log|show|status)\b/.test(command)) {
+            event.effect = "deny"
+            event.message = "CodexMinimal senior QA may only run read-only git commands (diff, log, show, status)."
+            return
+          }
+        }
+
+        if (event.action !== "shell") return
+        if (!COMMIT_RE.test(command)) return
+
+        const session = await ctx.session.get({ sessionID: event.sessionID })
+        const status = qaStatus(session.location.directory)
+        if (!status.active || status.pass) return
+
+        event.effect = "deny"
+        event.message = `QA gate: ${status.phase} needs a PASS post-execution QA verdict before commit. ${status.detail}. Set CODEXMINIMAL_SKIP_COMMIT_GATE=1 to bypass intentionally.`
+      } catch {
+        // Fail open: a plugin failure must not block shell commands.
+      }
+    })
+
+    await ctx.session.hook("context", async (event) => {
+      try {
+        const session = await ctx.session.get({ sessionID: event.sessionID })
+        const status = qaStatus(session.location.directory)
+        if (!status.active || status.pass) return
+
+        event.system.push({
+          type: "text",
+          text: `[CodexMinimal QA gate] Active phase ${status.phase} has no PASS post-execution QA verdict. Before claiming completion or committing: map ticket AC to the diff, list affected flows and error-prone edge cases, record covered vs missing, write the verdict block in the phase tracker, then run python3 scripts/validate_qa_verdict.py --tracker <tracker> --phase "${status.phase}" --require-pass. Commits are blocked until it exits 0.${status.degraded ? ` (${status.detail})` : ""}`,
+        })
+      } catch {
+        // Context injection is advisory; never break a request.
+      }
+    })
+
+    await ctx.agent.transform((editor) => {
+      editor.update("codexminimal-senior-qa", (agent) => {
+        agent.description = "CodexMinimal Senior QA: verify ticket AC coverage, affected flows, and edge cases against the diff"
+        agent.mode = "subagent"
+        agent.system = SENIOR_QA_SYSTEM
+        agent.permissions = [
+          { action: "edit", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "deny" },
+          { action: "shell", resource: "git diff*", effect: "allow" },
+          { action: "shell", resource: "git log*", effect: "allow" },
+          { action: "shell", resource: "git show*", effect: "allow" },
+          { action: "shell", resource: "git status*", effect: "allow" },
+        ]
+      })
+
+      editor.update("codexminimal-verifier", (agent) => {
+        agent.description = "CodexMinimal Verifier: run native checks and report command evidence, coverage gaps, and server-parity risks"
+        agent.mode = "subagent"
+        agent.system = VERIFIER_SYSTEM
+        agent.permissions = [
+          { action: "edit", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "allow" },
+        ]
+      })
+
+      editor.update("codexminimal-reviewer", (agent) => {
+        agent.description = "CodexMinimal Reviewer: findings-only review with severity, file references, and verdict"
+        agent.mode = "subagent"
+        agent.system = REVIEWER_SYSTEM
+        agent.permissions = [
+          { action: "edit", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "deny" },
+          { action: "read", resource: "*", effect: "allow" },
+          { action: "grep", resource: "*", effect: "allow" },
+          { action: "glob", resource: "*", effect: "allow" },
+        ]
+      })
+    })
+  },
+})

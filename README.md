@@ -176,15 +176,36 @@ CODEXMINIMAL_INSTALL_PROFILES=rust bash install.sh
 CODEXMINIMAL_INSTALL_PROFILES=nestjs,rust bash install.sh
 ```
 
-Cài cho OpenCode (`~/.config/opencode/skills`) hoặc cả hai tool:
+Cài cho OpenCode (`~/.config/opencode/skills`), Claude Code (`~/.claude/skills`, hoặc `$CLAUDE_CONFIG_DIR/skills`), hoặc cả ba tool:
 
 ```bash
 bash install.sh --target opencode
+bash install.sh --target claude
 bash install.sh --target all
 CODEXMINIMAL_INSTALL_PROFILES=nestjs,rust bash install.sh --target all
 ```
 
-Chi tiết mapping Codex <-> OpenCode nằm ở [OpenCode Adapter](docs/opencode-adapter.md).
+Target `opencode` cài thêm QA plugin (`~/.config/opencode/plugins/codexminimal`) và commands (`/codexminimal/qa`, `/codexminimal/verify`, `/codexminimal/idsd`), kèm 3 subagent read-only. Plugin chặn `git commit` khi phase chưa có QA verdict PASS.
+
+Để giảm context và chỉ dùng một stack cho một repo, cài theo project scope:
+
+```bash
+CODEXMINIMAL_INSTALL_PROFILES=nestjs bash install.sh --target opencode --project /path/to/repo
+```
+
+Plugin cũng cài được như package OpenCode:
+
+```bash
+opencode plugin add github:HoanDo95/CodexMinimal#main::path:opencode-plugin
+```
+
+Chi tiết mapping Codex <-> OpenCode nằm ở [OpenCode Adapter](docs/opencode-adapter.md). Mapping sang Claude Code, gồm plugin marketplace và hook chặn task completion khi thiếu QA verdict, nằm ở [Claude Code Adapter](docs/claude-code-adapter.md).
+
+Cài bằng Claude Code plugin, một lệnh (Claude Code 2.1.275+):
+
+```bash
+/plugin install codexminimal --marketplace HoanDo95/CodexMinimal
+```
 
 `install.sh`:
 
@@ -195,11 +216,13 @@ Chi tiết mapping Codex <-> OpenCode nằm ở [OpenCode Adapter](docs/opencode
 
 ## Plugin Packaging
 
-CodexMinimal also ships a local plugin manifest:
+CodexMinimal also ships local plugin manifests:
 
-- `.codex-plugin/plugin.json`
+- `.codex-plugin/plugin.json` for Codex
+- `.claude-plugin/plugin.json` plus `.claude-plugin/marketplace.json` for Claude Code
+- `opencode-plugin/` for OpenCode, installed into `~/.config/opencode/plugins/codexminimal`
 
-The plugin surface points at the same `skills/` directory and is meant for testing Codex plugin-level discovery. It does not add a mandatory always-call skill and does not depend on Superpowers or any single execution engine.
+The plugin surfaces point at the same `skills/` directory and are meant for testing tool-level plugin discovery. Claude Code loads `hooks/hooks.json`; OpenCode loads the server plugin, which adds permission/context hooks, three subagents, and the `codexminimal/*` commands. Neither surface adds a mandatory always-call skill or depends on Superpowers or any single execution engine.
 
 The intended plugin behavior is:
 
@@ -305,6 +328,7 @@ Adapter contract tối thiểu:
 
 - [Setup](docs/setup.md)
 - [OpenCode Adapter](docs/opencode-adapter.md)
+- [Claude Code Adapter](docs/claude-code-adapter.md)
 - [Cheat Sheet](docs/cheat-sheet.md)
 - [Architecture](docs/architecture.md)
 - [Skills](docs/skills.md)
