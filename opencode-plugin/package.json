@@ -1,0 +1,36 @@
+{
+  "name": "codexminimal-opencode-plugin",
+  "version": "0.1.0",
+  "description": "CodexMinimal QA gate for OpenCode: block commits without a PASS verdict, inject QA context, and register reviewer subagents.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HoanDo95/CodexMinimal.git",
+    "directory": "opencode-plugin"
+  },
+  "keywords": [
+    "opencode",
+    "plugin",
+    "qa",
+    "code-review",
+    "workflow"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "license": "MIT"
+}

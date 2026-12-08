@@ -70,18 +70,46 @@ The execution step must report what it changed, how it verified the change, and 
 
 ## OpenCode Execution Adapter
 
-OpenCode is a supported execution adapter. Skills install into OpenCode via:
+OpenCode is a supported execution adapter. It uses the same `SKILL.md` files and
+adds native lifecycle hooks, subagents, and slash commands:
 
 ```bash
-bash install.sh --target opencode   # ~/.config/opencode/skills
-bash install.sh --target all        # both Codex and OpenCode
+bash install.sh --target opencode   # skills + QA plugin + commands
+bash install.sh --target all        # Codex + OpenCode + Claude Code
 ```
 
 Mapping:
 
 - skill discovery: OpenCode loads the same `SKILL.md` files through its native `skill` tool; no format conversion needed
 - native execution: OpenCode `build` agent (primary) instead of Codex CLI; `@general` / `@explore` subagents for multi-step work and read-only exploration
+- QA enforcement: `~/.config/opencode/plugins/codexminimal` denies `git commit` without a PASS verdict and injects a QA reminder into model context
+- subagents: `codexminimal-senior-qa`, `codexminimal-verifier`, `codexminimal-reviewer` registered by the plugin
+- commands: `/codexminimal/qa`, `/codexminimal/verify`, `/codexminimal/idsd`
 - repo rules: `AGENTS.md` is shared; OpenCode reads the same file
 - `.codex-plugin/plugin.json` is Codex-only and ignored by OpenCode
 
 See [OpenCode Adapter](opencode-adapter.md) for the full mapping.
+
+## Claude Code Execution Adapter
+
+Claude Code is a supported execution adapter. It reads the same `SKILL.md`
+files and `AGENTS.md`, and adds a plugin-level `TaskCompleted` hook that
+blocks completion until the active phase tracker has a PASS QA verdict.
+
+```bash
+bash install.sh --target claude     # $CLAUDE_CONFIG_DIR/skills or ~/.claude/skills
+bash install.sh --target all        # Codex + OpenCode + Claude Code
+claude plugin marketplace add /path/to/CodexMinimal
+claude plugin install codexminimal@codexminimal
+```
+
+Mapping:
+
+- skill discovery: `~/.claude/skills/` or `.claude/skills/`; plugin skills are namespaced as `/codexminimal:<skill>`
+- native execution: a normal Claude Code session
+- repo rules: `AGENTS.md` is read natively from v2.1.277 when no `CLAUDE.md` exists; otherwise import it with `@AGENTS.md`
+- QA enforcement: `hooks/hooks.json` registers `TaskCompleted`; the hook fails open outside CodexMinimal repositories
+- `.codex-plugin/plugin.json` is Codex-only and ignored by Claude Code
+
+See [Claude Code Adapter](claude-code-adapter.md) for version requirements and
+the full mapping.

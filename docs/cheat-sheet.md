@@ -107,13 +107,13 @@ Continue CodexMinimal next phase.
 - Bootstrap:
   `task-router -> project-init -> project-indexer`
 - Generic feature:
-  `task-router -> idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI native execution -> verification -> project-indexer`
+  `task-router -> idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI, OpenCode, or Claude Code native execution -> verification -> project-indexer`
 - Phase execution:
   `active tracker -> next open phase -> verification -> tracker/current-work/telemetry update`
 - NestJS feature:
-  `task-router -> idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI native execution -> verification -> project-indexer`
+  `task-router -> idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI, OpenCode, or Claude Code native execution -> verification -> project-indexer`
 - Rust feature:
-  `task-router -> idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI native execution -> verification -> project-indexer`
+  `task-router -> idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI, OpenCode, or Claude Code native execution -> verification -> project-indexer`
 - User-confirmed rules:
   `user feedback -> docs/ai/rule-registry.md (Promoted Feedback Rules)`
 - Improvement evidence:

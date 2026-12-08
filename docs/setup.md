@@ -8,13 +8,25 @@ Skill-pack install (default target is the current Codex skills directory):
 bash install.sh
 ```
 
-Install into OpenCode skills (`~/.config/opencode/skills`):
+Install into OpenCode skills (`~/.config/opencode`), including the QA plugin and commands:
 
 ```bash
 bash install.sh --target opencode
 ```
 
-Install into both Codex and OpenCode:
+Scope one stack to a single repository (smaller context):
+
+```bash
+CODEXMINIMAL_INSTALL_PROFILES=nestjs bash install.sh --target opencode --project /path/to/repo
+```
+
+Install into Claude Code skills (`$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`):
+
+```bash
+bash install.sh --target claude
+```
+
+Install into all three tools (Codex, OpenCode, Claude Code):
 
 ```bash
 bash install.sh --target all
@@ -40,9 +52,9 @@ CODEXMINIMAL_INSTALL_PROFILES=nestjs,rust bash install.sh
 
 If you keep this repository in another local path, run the same command from that checkout.
 
-`OPENCODE_HOME` overrides the OpenCode config home (default `$HOME/.config/opencode`). `CODEXMINIMAL_TARGET` accepts `codex`, `opencode`, or `all` as an alternative to `--target`.
+`OPENCODE_HOME` overrides the OpenCode config home (default `$HOME/.config/opencode`). `CLAUDE_HOME` overrides the Claude Code home (default `$CLAUDE_CONFIG_DIR` or `$HOME/.claude`). `CODEXMINIMAL_TARGET` accepts `codex`, `opencode`, `claude`, or `all` as an alternative to `--target`.
 
-See [OpenCode Adapter](opencode-adapter.md) for the Codex-to-OpenCode concept mapping.
+See [OpenCode Adapter](opencode-adapter.md) for the Codex-to-OpenCode concept mapping and [Claude Code Adapter](claude-code-adapter.md) for the Claude Code mapping, version requirements, and the plugin QA gate.
 
 ## Plugin Packaging
 

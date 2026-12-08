@@ -1,0 +1,16 @@
+{
+  "name": "codexminimal",
+  "version": "0.3.0",
+  "description": "Tool-agnostic harness for intent-driven delivery, index-first routing, phase planning, and machine-checked QA evidence.",
+  "author": {
+    "name": "CodexMinimal"
+  },
+  "license": "MIT",
+  "keywords": [
+    "idsd",
+    "task-routing",
+    "index-first",
+    "qa-gate",
+    "workflow-evidence"
+  ]
+}
