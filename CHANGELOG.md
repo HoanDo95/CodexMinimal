@@ -2,6 +2,21 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.3.2] - 2026-12-08
+
+### Added
+
+- unified `scripts/codexminimal.py` CLI with `init`, `verify`, `doctor`, `report`, and `version`
+- CLI smoke coverage for bootstrap, verification, health, and JSON telemetry
+- documentation index at `docs/README.md` with canonical-page rules
+- Dependabot configuration for npm and GitHub Actions
+
+### Changed
+
+- pinned `@opencode/plugin` to the exact supported version
+- documented Windows/WSL requirements for the shell installers and Claude hooks
+- OpenCode plugin falls back to `py` on Windows and still honors `CODEXMINIMAL_PYTHON`
+
 ## [0.3.1] - 2026-12-08
 
 ### Added

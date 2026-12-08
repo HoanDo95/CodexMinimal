@@ -634,6 +634,45 @@ EOF
   rm -rf "$tmp_home"
 }
 
+run_cli_smoke() {
+  local tmp_home
+  local repo
+  tmp_home="$(mktemp -d "/tmp/codexminimal-cli-XXXXXX")"
+  repo="$tmp_home/repo"
+  mkdir -p "$repo"
+
+  if python3 scripts/codexminimal.py init --repo "$repo" >/dev/null 2>&1 \
+      && [[ -f "$repo/AGENTS.md" \
+      && -f "$repo/docs/ai/context-map.json" \
+      && -f "$repo/docs/codexminimal/current-work.json" ]]; then
+    pass "CLI init bootstraps a repository"
+  else
+    fail "CLI init failed to bootstrap a repository"
+  fi
+
+  if python3 scripts/codexminimal.py verify --repo "$repo" >/dev/null 2>&1; then
+    pass "CLI verify passes on a bootstrapped repository"
+  else
+    fail "CLI verify failed on a bootstrapped repository"
+  fi
+
+  if python3 scripts/codexminimal.py doctor --repo "$repo" >/dev/null 2>&1; then
+    pass "CLI doctor reports harness health"
+  else
+    fail "CLI doctor failed on a bootstrapped repository"
+  fi
+
+  local output
+  output="$(python3 scripts/codexminimal.py report --repo "$repo" --json 2>/dev/null || true)"
+  if grep -q '"repo"' <<<"$output"; then
+    pass "CLI report returns JSON telemetry"
+  else
+    fail "CLI report did not return JSON telemetry"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
 run_telemetry_report_smoke() {
   local tmp_home
   tmp_home="$(mktemp -d "/tmp/codexminimal-telemetry-XXXXXX")"
@@ -791,6 +830,7 @@ check_file install.sh
 check_file uninstall.sh
 check_file release.sh
 check_file .github/workflows/ci.yml
+check_file .github/dependabot.yml
 check_file .codex-plugin/plugin.json
 check_file .claude-plugin/plugin.json
 check_file .claude-plugin/marketplace.json
@@ -944,6 +984,8 @@ DOCS=(
   docs/tool-adapter-playbook.md
   docs/opencode-adapter.md
   docs/claude-code-adapter.md
+  docs/cli.md
+  docs/README.md
   docs/review-policy.md
   docs/benchmark.md
   docs/artifacts.md
@@ -1014,6 +1056,7 @@ PY_SCRIPTS=(
   scripts/validate_context_map.py
   scripts/validate_qa_verdict.py
   scripts/preflight_commit.py
+  scripts/codexminimal.py
   scripts/sync_versions.py
   scripts/report_telemetry.py
   scripts/claude/qa_verdict_hook.py
@@ -1120,6 +1163,7 @@ if command -v python3 >/dev/null 2>&1; then
   run_claude_hook_smoke
   run_opencode_project_smoke
   run_telemetry_report_smoke
+  run_cli_smoke
 else
   warn "python3 not found, skipped IDSD helper smokes"
 fi

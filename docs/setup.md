@@ -54,6 +54,14 @@ If you keep this repository in another local path, run the same command from tha
 
 `OPENCODE_HOME` overrides the OpenCode config home (default `$HOME/.config/opencode`). `CLAUDE_HOME` overrides the Claude Code home (default `$CLAUDE_CONFIG_DIR` or `$HOME/.claude`). `CODEXMINIMAL_TARGET` accepts `codex`, `opencode`, `claude`, or `all` as an alternative to `--target`.
 
+For the unified `init`, `verify`, `doctor`, and `report` commands, see [CLI](cli.md).
+
+### Windows
+
+The Python helpers run on Windows. The shell installers require Bash: use WSL
+or Git Bash. Claude Code hooks call `python3`, so ensure that command exists in
+the environment where Claude Code runs, or use WSL.
+
 See [OpenCode Adapter](opencode-adapter.md) for the Codex-to-OpenCode concept mapping and [Claude Code Adapter](claude-code-adapter.md) for the Claude Code mapping, version requirements, and the plugin QA gate.
 
 ## Plugin Packaging

@@ -328,7 +328,9 @@ Adapter contract tối thiểu:
 
 ## Documentation
 
+- [Documentation Index](docs/README.md)
 - [Setup](docs/setup.md)
+- [CLI](docs/cli.md)
 - [OpenCode Adapter](docs/opencode-adapter.md)
 - [Claude Code Adapter](docs/claude-code-adapter.md)
 - [Cheat Sheet](docs/cheat-sheet.md)

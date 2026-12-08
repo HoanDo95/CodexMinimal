@@ -9,7 +9,7 @@ type QaStatus =
   | { active: true; pass: boolean; phase: string; detail: string; degraded?: boolean }
 
 const COMMIT_RE = /\bgit\b[^\n;&|]*\bcommit\b/
-const PYTHON = process.env.CODEXMINIMAL_PYTHON ?? "python3"
+const PYTHON = process.env.CODEXMINIMAL_PYTHON ?? (process.platform === "win32" ? "py" : "python3")
 
 function findRuntimeDir(start: string): string | undefined {
   let current = start
