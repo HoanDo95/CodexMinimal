@@ -42,13 +42,17 @@ Plugin skills are namespaced: `/codexminimal:task-router`,
 `/codexminimal:idsd-orchestrator`, and so on. A personal install keeps the
 short names (`/task-router`).
 
-The plugin loads `hooks/hooks.json`, which registers two gates:
+The plugin loads `hooks/hooks.json`, which registers three gates:
 
-- `TaskCompleted` runs `scripts/validate_qa_verdict.py --require-pass` and keeps
-  the task open when the verdict is missing, FAIL, or BLOCKED.
+- `PreToolUse` on `Edit|Write` runs `scripts/claude/intent_gate_hook.py` and
+  denies product edits until the intent block is approved. Documentation paths
+  stay editable so the agent can record the intent contract.
+- `TaskCompleted` runs the intent gate and `scripts/validate_qa_verdict.py
+  --require-pass`, keeping the task open when either gate fails.
 - `PreToolUse` on `Bash` runs `scripts/preflight_commit.py` for runtime-state and
   protected-path checks, then `scripts/claude/commit_gate_hook.py` denies a
-  `git commit` when the current phase has no PASS verdict.
+  `git commit` when the intent is unapproved or the current phase has no PASS
+  verdict.
 
 Both fail open when a repository has no CodexMinimal runtime state, so
 unrelated work is never blocked. `CODEXMINIMAL_SKIP_COMMIT_GATE=1` bypasses the
@@ -57,6 +61,20 @@ commit gate intentionally.
 Phase scoping: the hooks validate the section named by `currentPhase`, or the
 `Phase N` in the task subject when present. A PASS from Phase 1 cannot satisfy
 Phase 2.
+
+## Subagents
+
+The plugin ships four agents under `agents/`:
+
+| Agent | Use |
+|---|---|
+| `codexminimal-requirements-analyst` | Restate the request, ask blocking questions, wait for approval |
+| `codexminimal-senior-qa` | AC coverage, affected flows, edge cases, verdict |
+| `codexminimal-verifier` | Run checks and report command evidence and gaps |
+| `codexminimal-reviewer` | Findings-only review with severity and file references |
+
+Ask the primary agent to use one directly, for example: "Use
+codexminimal-requirements-analyst on this request."
 
 ## Concept Mapping
 

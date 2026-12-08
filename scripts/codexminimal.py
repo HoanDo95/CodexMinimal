@@ -102,6 +102,9 @@ def cmd_verify(args: argparse.Namespace) -> int:
     else:
         print(f"SKIP: {runtime / 'current-work.json'} not found")
 
+    if run("validate_intent_ready.py", "--repo", repo) != 0:
+        failures += 1
+
     state = {}
     if (runtime / "current-work.json").is_file():
         try:

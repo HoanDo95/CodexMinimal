@@ -32,3 +32,4 @@ scripts/render_index_stubs.py|project-indexer/scripts/render_index_stubs.py
 scripts/validate_context_map.py|project-indexer/scripts/validate_context_map.py
 scripts/validate_qa_verdict.py|repo-phase-orchestrator/scripts/validate_qa_verdict.py
 scripts/preflight_commit.py|repo-phase-orchestrator/scripts/preflight_commit.py
+scripts/validate_intent_ready.py|repo-phase-orchestrator/scripts/validate_intent_ready.py

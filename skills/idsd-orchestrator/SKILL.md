@@ -50,19 +50,22 @@ Skip missing files without broad repository scans.
 
 1. Classify task as `idsd`.
 2. Capture intent, business rules, non-goals, constraints, and acceptance criteria.
-3. Select only the needed agent cards from `references/agent-cards.md`, including quality gates such as solution challenge, system design, or senior QA when risk requires them.
-4. Create an intent contract using `assets/intent-contract.template.md`.
-5. Follow `references/pipeline-contract.md`.
-6. Record architecture decisions in ADR style using `assets/decision-ledger.template.md`.
-7. Create a bounded specification, task breakdown, and test contract.
-8. Define verification evidence using `references/evidence-policy.md`.
-9. Record visible assumptions, solution critique, system-design boundaries, QA edge cases, and tradeoffs before handoff when selected.
-10. Handoff to `repo-phase-orchestrator` once the pipeline package is bounded.
-11. Handoff to `project-indexer` after implementation changes land.
+3. Run the requirement clarity gate: restate the requirement, list blocking questions with impact and default assumptions, and wait for explicit approval. Silence is not approval. Record the result in the `codexminimal:intent` block.
+4. Select only the needed agent cards from `references/agent-cards.md`, including quality gates such as solution challenge, system design, or senior QA when risk requires them.
+5. Create an intent contract using `assets/intent-contract.template.md`.
+6. Follow `references/pipeline-contract.md`.
+7. Record architecture decisions in ADR style using `assets/decision-ledger.template.md`.
+8. Create a bounded specification, task breakdown, and test contract.
+9. Define verification evidence using `references/evidence-policy.md`.
+10. Record visible assumptions, solution critique, system-design boundaries, QA edge cases, and tradeoffs before handoff when selected.
+11. Handoff to `repo-phase-orchestrator` only when the intent block is `approved` with no blocking questions.
+12. Handoff to `project-indexer` after implementation changes land.
 
 ## IDSD Rules
 
 - Intent is the source of truth; bounded specification is the default translation layer, not a large spec-first workflow.
+- Do not start implementation until the intent block is `approved` and `blocking_questions` is empty.
+- If the request is ambiguous, stop and ask; never infer approval from silence.
 - Every architectural or workflow choice needs a short decision entry.
 - ADR entries should be concise and only expand when risk justifies it.
 - Agent cards define responsibility, authority, required output, and stop condition.
@@ -82,6 +85,12 @@ idsd
 ### Current stage
 
 ### Intent contract
+
+### Clarity gate
+- Understanding restated:
+- Blocking questions:
+- Assumptions:
+- Approval status:
 
 ### Architecture decisions
 

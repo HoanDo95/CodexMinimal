@@ -8,7 +8,7 @@ Start here, then open only the page that matches the task.
 |---|---|---|
 | Entry workflow and routing | `../README.md` | User-first overview and install |
 | Unified commands | [CLI](cli.md) | `init`, `verify`, `doctor`, `report` |
-| IDSD concept | [IDSD](idsd.md) | Pipeline and agent cards |
+| IDSD concept | [IDSD](idsd.md) | Pipeline, clarity gate, agent cards |
 | IDSD operation | [IDSD Usage Guide](idsd-usage-guide.md) | Target-repository walkthrough |
 | Runtime state | [Harness State](harness-state.md) | `current-work.json`, registry, telemetry |
 | Artifacts | [Artifacts](artifacts.md) | Intent, plan, tracker, QA block |

@@ -673,6 +673,112 @@ run_cli_smoke() {
   rm -rf "$tmp_home"
 }
 
+run_intent_gate_smoke() {
+  local tmp_home
+  local repo
+  tmp_home="$(mktemp -d "/tmp/codexminimal-intent-XXXXXX")"
+  repo="$tmp_home/repo"
+  mkdir -p "$repo/docs/codexminimal/idsd"
+
+  cat > "$repo/docs/codexminimal/current-work.json" <<'EOF'
+{"version": 1, "topic": "smoke", "status": "active", "currentStage": "intake", "currentPhase": "", "specPath": "docs/codexminimal/idsd/topic-intent.md"}
+EOF
+
+  if python3 scripts/validate_intent_ready.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Intent gate allowed intake without an intent contract"
+  else
+    pass "Intent gate blocks intake without an intent contract"
+  fi
+
+  cat > "$repo/docs/codexminimal/idsd/topic-intent.md" <<'EOF'
+# Intent
+
+<!-- codexminimal:intent
+{
+  "status": "draft",
+  "blocking_questions": [
+    {"question": "Who is the user?", "why_it_matters": "Changes AC", "default_if_silent": "Admins"}
+  ],
+  "assumptions": [],
+  "approved_by": "",
+  "approved_at": ""
+}
+-->
+EOF
+
+  if python3 scripts/validate_intent_ready.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Intent gate allowed a draft intent with blocking questions"
+  else
+    pass "Intent gate blocks a draft intent with blocking questions"
+  fi
+
+  python3 - "$repo/docs/codexminimal/idsd/topic-intent.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace('"status": "draft"', '"status": "approved"')
+text = text.replace('"approved_by": ""', '"approved_by": "user"')
+text = text.replace('"approved_at": ""', '"approved_at": "2026-12-08"')
+path.write_text(text, encoding="utf-8")
+PY
+
+  if python3 scripts/validate_intent_ready.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Intent gate allowed approved intent with blocking questions"
+  else
+    pass "Intent gate blocks approved intent with blocking questions"
+  fi
+
+  python3 - "$repo/docs/codexminimal/idsd/topic-intent.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace('"blocking_questions": [\n    {"question": "Who is the user?", "why_it_matters": "Changes AC", "default_if_silent": "Admins"}\n  ]', '"blocking_questions": []')
+path.write_text(text, encoding="utf-8")
+PY
+
+  if python3 scripts/validate_intent_ready.py --repo "$repo" >/dev/null 2>&1; then
+    pass "Intent gate accepts an approved intent with no blocking questions"
+  else
+    fail "Intent gate rejected a valid approved intent"
+  fi
+
+  local hook="scripts/claude/intent_gate_hook.py"
+  local output
+  python3 - "$repo/docs/codexminimal/idsd/topic-intent.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace('"status": "approved"', '"status": "draft"')
+text = text.replace('"blocking_questions": []', '"blocking_questions": [{"question": "Who is the user?"}]')
+path.write_text(text, encoding="utf-8")
+PY
+  output="$(printf '{"cwd":"%s","tool_name":"Edit","tool_input":{"file_path":"%s/src/a.ts"}}' "$repo" "$repo" | python3 "$hook" 2>&1 || true)"
+  if grep -q "permissionDecision" <<<"$output"; then
+    pass "Claude intent hook blocks product edits before approval"
+  else
+    fail "Claude intent hook allowed product edits before approval"
+  fi
+
+  output="$(printf '{"cwd":"%s","tool_name":"Edit","tool_input":{"file_path":"%s/docs/codexminimal/idsd/topic-intent.md"}}' "$repo" "$repo" | python3 "$hook" 2>&1 || true)"
+  if grep -q "permissionDecision" <<<"$output"; then
+    fail "Claude intent hook blocked a documentation edit"
+  else
+    pass "Claude intent hook allows intent-contract edits"
+  fi
+
+  output="$(printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"echo test >> src/a.ts"}}' "$repo" | python3 scripts/claude/commit_gate_hook.py 2>&1 || true)"
+  if grep -q "Requirement clarity gate" <<<"$output"; then
+    pass "Claude hook blocks shell writes before approval"
+  else
+    fail "Claude hook allowed a shell write before approval"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
 run_telemetry_report_smoke() {
   local tmp_home
   tmp_home="$(mktemp -d "/tmp/codexminimal-telemetry-XXXXXX")"
@@ -837,8 +943,14 @@ check_file .claude-plugin/marketplace.json
 check_file hooks/hooks.json
 check_file scripts/claude/qa_verdict_hook.py
 check_file scripts/claude/commit_gate_hook.py
+check_file scripts/claude/intent_gate_hook.py
+check_file agents/requirements-analyst.md
+check_file agents/senior-qa.md
+check_file agents/verifier.md
+check_file agents/reviewer.md
 check_file opencode-plugin/package.json
 check_file opencode-plugin/src/index.ts
+check_file opencode-commands/clarify.md
 check_file opencode-commands/qa.md
 check_file opencode-commands/verify.md
 check_file opencode-commands/idsd.md
@@ -994,6 +1106,7 @@ DOCS=(
   docs/dogfood/README.md
   docs/dogfood/template.md
   docs/dogfood/2026-12-opencode-qa-gate.md
+  docs/dogfood/2026-12-intent-gate.md
 )
 
 for file in "${DOCS[@]}"; do
@@ -1055,6 +1168,7 @@ PY_SCRIPTS=(
   scripts/bootstrap_docs_ai.py
   scripts/validate_context_map.py
   scripts/validate_qa_verdict.py
+  scripts/validate_intent_ready.py
   scripts/preflight_commit.py
   scripts/codexminimal.py
   scripts/sync_versions.py
@@ -1160,6 +1274,7 @@ if command -v python3 >/dev/null 2>&1; then
   run_idsd_trace_smoke
   run_qa_verdict_smoke
   run_preflight_smoke
+  run_intent_gate_smoke
   run_claude_hook_smoke
   run_opencode_project_smoke
   run_telemetry_report_smoke

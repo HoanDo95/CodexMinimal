@@ -9,6 +9,7 @@ type QaStatus =
   | { active: true; pass: boolean; phase: string; detail: string; degraded?: boolean }
 
 const COMMIT_RE = /\bgit\b[^\n;&|]*\bcommit\b/
+const WRITE_RE = /(\s|^)(>>?|tee\b|sed\s+-i\b|perl\s+-pi\b|cp\b|mv\b|rm\b|touch\b|mkdir\b|chmod\b|chown\b)|\bgit\s+(apply|checkout\s+--|reset\s+--hard)\b|\b(npm|pnpm|yarn|bun)\s+(install|add|remove)\b|\bcargo\s+(add|remove)\b|\bpip\s+install\b|\bgo\s+get\b|\bpatch\b/
 const PYTHON = process.env.CODEXMINIMAL_PYTHON ?? (process.platform === "win32" ? "py" : "python3")
 
 function findRuntimeDir(start: string): string | undefined {
@@ -60,6 +61,33 @@ function preflight(root: string): { ok: boolean; detail: string } {
   return { ok: result.status === 0, detail: (result.stdout || result.stderr || "").trim() }
 }
 
+function findIntentValidator(root: string): string | undefined {
+  const configured = process.env.CODEXMINIMAL_INTENT_VALIDATOR
+  const validator = findValidator(root)
+  const candidates = [
+    configured,
+    validator ? join(dirname(validator), "validate_intent_ready.py") : undefined,
+    join(root, "scripts", "validate_intent_ready.py"),
+  ]
+  return candidates.find((candidate) => candidate && existsSync(candidate))
+}
+
+function intentReady(root: string): { ok: boolean; detail: string } {
+  const script = findIntentValidator(root)
+  if (!script) return { ok: true, detail: "intent validator not installed" }
+  const result = spawnSync(PYTHON, [script, "--repo", root], { encoding: "utf8", timeout: 10_000 })
+  if (result.error) return { ok: true, detail: `intent validator could not run: ${result.error.message}` }
+  return { ok: result.status === 0, detail: (result.stdout || result.stderr || "").trim() }
+}
+
+const REQUIREMENTS_ANALYST_SYSTEM = `You are the CodexMinimal Requirements Analyst.
+
+Restate the request in 3-5 bullets, list at most 5 blocking questions (each with
+why it matters and the default assumption), and state assumptions and non-goals.
+Write the codexminimal:intent block with status draft or clarified. Do not edit
+product code, create a phase plan, or run implementation commands. Stop and ask
+the user to approve, correct, or accept the defaults. Silence is not approval.`
+
 export function qaStatus(directory: string): QaStatus {
   const root = findRuntimeDir(directory)
   if (!root) return { active: false }
@@ -110,7 +138,6 @@ export function qaStatus(directory: string): QaStatus {
 }
 
 const SENIOR_QA_SYSTEM = `You are the CodexMinimal Senior QA gate.
-
 Read the ticket acceptance criteria and the PR or working diff. Map every AC to
 the code that implements it. List affected flows, error-prone edge cases, and
 covered vs missing tests. Never pass on happy-path green alone: negative,
@@ -166,14 +193,57 @@ export default Plugin.define({
           }
         }
 
-        if (event.action !== "shell") return
-        if (!COMMIT_RE.test(command)) return
-
         const session = await ctx.session.get({ sessionID: event.sessionID })
+
+        if (event.action === "edit") {
+          const productPaths = event.resources.filter((resource) => {
+            const normalized = resource.replaceAll("\\", "/")
+            return !(
+              normalized.startsWith("docs/") ||
+              normalized.includes("/docs/") ||
+              normalized.startsWith(".opencode/") ||
+              normalized.includes("/.opencode/") ||
+              normalized.endsWith("AGENTS.md") ||
+              normalized.endsWith("CLAUDE.md")
+            )
+          })
+          if (productPaths.length === 0) return
+
+          const intent = intentReady(session.location.directory)
+          if (!intent.ok) {
+            event.effect = "deny"
+            event.message = `Requirement clarity gate: ${intent.detail}`
+            return
+          }
+          return
+        }
+
+        if (event.action !== "shell") return
+        const isCommit = COMMIT_RE.test(command)
+        const isWrite = WRITE_RE.test(command)
+        if (!isCommit && !isWrite) return
+
+        if (!isCommit) {
+          const intent = intentReady(session.location.directory)
+          if (!intent.ok) {
+            event.effect = "deny"
+            event.message = `Requirement clarity gate: ${intent.detail}`
+            return
+          }
+          return
+        }
+
         const pre = preflight(session.location.directory)
         if (!pre.ok) {
           event.effect = "deny"
           event.message = `Preflight blocked commit: ${pre.detail}`
+          return
+        }
+
+        const intent = intentReady(session.location.directory)
+        if (!intent.ok) {
+          event.effect = "deny"
+          event.message = `Requirement clarity gate: ${intent.detail}`
           return
         }
 
@@ -203,6 +273,19 @@ export default Plugin.define({
     })
 
     await ctx.agent.transform((editor) => {
+      editor.update("codexminimal-requirements-analyst", (agent) => {
+        agent.description = "CodexMinimal Requirements Analyst: restate a rough request, ask blocking questions, and get explicit approval before coding"
+        agent.mode = "subagent"
+        agent.system = REQUIREMENTS_ANALYST_SYSTEM
+        agent.permissions = [
+          { action: "edit", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "deny" },
+          { action: "read", resource: "*", effect: "allow" },
+          { action: "grep", resource: "*", effect: "allow" },
+          { action: "glob", resource: "*", effect: "allow" },
+        ]
+      })
+
       editor.update("codexminimal-senior-qa", (agent) => {
         agent.description = "CodexMinimal Senior QA: verify ticket AC coverage, affected flows, and edge cases against the diff"
         agent.mode = "subagent"

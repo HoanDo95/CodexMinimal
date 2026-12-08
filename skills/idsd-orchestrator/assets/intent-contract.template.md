@@ -1,5 +1,20 @@
 # IDSD Intent Contract
 
+<!-- codexminimal:intent
+{
+  "status": "draft",
+  "blocking_questions": [],
+  "assumptions": [],
+  "approved_by": "",
+  "approved_at": ""
+}
+-->
+
+## Agent Understanding
+
+Restate the requirement in 3-5 bullets. Do not start implementation from the
+raw prompt.
+
 ## Intent
 
 ## Business Rules
@@ -56,4 +71,16 @@ Define behavior, interfaces, data impacts, risks, and acceptance mapping.
 
 ## Report
 
-## Open Questions Or Assumptions
+## Blocking Questions
+
+Each question must include why it matters and the default assumption if the user
+stays silent. Zero blocking questions is required before `status: approved`.
+
+## Assumptions
+
+## Approval
+
+- Approved by:
+- Approved at:
+- Scope approved:
+

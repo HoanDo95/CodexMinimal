@@ -15,6 +15,8 @@ Default feature intake:
 3. Native tool execution (Codex CLI, OpenCode build agent, or Claude Code session)
 
 Do not jump from a rough feature prompt straight into coding. Capture intent, decision evidence, acceptance evidence, and phase boundaries first. Ask first if the task touches protected files, architecture boundaries, env/deploy/database, CI/CD, public API contracts, or wide multi-module changes.
+
+Before implementation, restate the requirement and ask blocking questions when acceptance criteria, actor, scope, data source, or success metric are unclear. Silence is not approval. Start coding only when the intent block is approved.
 <!-- CODEXMINIMAL:ROUTING END -->
 
 <!-- CODEXMINIMAL:MODEL_ROUTING START -->

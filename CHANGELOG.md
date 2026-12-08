@@ -2,6 +2,32 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.4.1] - 2026-12-08
+
+### Changed
+
+- intent gate also blocks shell writes (`>`, `tee`, `sed -i`, `cp`, `rm`, package installs) before approval, closing the edit-tool bypass
+- Claude and OpenCode intent hooks share the same write-command detection
+- dogfood records the draft-intent denial and approved-intent edit path
+
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- Requirement Clarity Gate: machine-readable `codexminimal:intent` block with status, blocking questions, assumptions, and approval
+- `scripts/validate_intent_ready.py` with fail-open legacy handling and strict intake/clarify enforcement
+- Claude Code intent hook for `Edit|Write`, plus intent checks in TaskCompleted and commit gates
+- OpenCode intent gate for product edits and commits
+- `codexminimal-requirements-analyst` subagent in Claude and OpenCode
+- `/codexminimal/clarify` command and intent gate smoke coverage
+- ambiguity golden cases for task-router and IDSD
+
+### Changed
+
+- `task-router` now treats ambiguous acceptance criteria, actor, scope, or success metric as `ask-user` regardless of action risk
+- IDSD pipeline starts with a clarity gate; implementation waits for explicit approval
+- CLI `verify` includes the intent gate
+
 ## [0.3.2] - 2026-12-08
 
 ### Added

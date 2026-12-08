@@ -58,13 +58,15 @@ supported local path.
 
 `plugins/codexminimal/src/index.ts` registers:
 
-- a permission hook that denies `git commit` when the active phase tracker has
-  no PASS post-execution QA verdict, or when `preflight_commit.py` finds stale
-  runtime state or an unapproved protected-path change;
+- a permission hook that denies product edits before the intent block is
+  approved, denies `git commit` when the active phase tracker has no PASS
+  post-execution QA verdict, or when `preflight_commit.py` finds stale runtime
+  state or an unapproved protected-path change;
 - a context hook that injects a short QA reminder into model requests while the
   active phase is not PASS;
-- three subagents: `codexminimal-senior-qa`, `codexminimal-verifier`,
-  `codexminimal-reviewer`, each read-only at the hook level.
+- four subagents: `codexminimal-requirements-analyst`, `codexminimal-senior-qa`,
+  `codexminimal-verifier`, `codexminimal-reviewer`, each read-only at the hook
+  level.
 
 The validator accepts a machine-readable
 `<!-- codexminimal:qa {json} -->` block first and markdown verdict fields as a
@@ -83,6 +85,7 @@ Set `CODEXMINIMAL_PYTHON` to change the interpreter and
 
 | Command | Purpose |
 |---|---|
+| `/codexminimal/clarify` | Restate a rough request, ask blocking questions, and get explicit approval |
 | `/codexminimal/qa` | Run the post-execution QA gate: ticket AC vs diff, affected flows, edge cases, verdict |
 | `/codexminimal/verify` | Validate the active phase verdict before commit or advance |
 | `/codexminimal/idsd` | Start an IDSD intent package for a feature |
@@ -91,6 +94,7 @@ Set `CODEXMINIMAL_PYTHON` to change the interpreter and
 
 | Agent | Use |
 |---|---|
+| `codexminimal-requirements-analyst` | Restate the request, ask blocking questions, and wait for approval |
 | `codexminimal-senior-qa` | AC coverage, affected flows, error-prone edge cases, PASS/FAIL/BLOCKED |
 | `codexminimal-verifier` | Run native checks, record command evidence, coverage and server-parity gaps |
 | `codexminimal-reviewer` | Findings-only review with severity and file references |

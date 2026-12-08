@@ -5,6 +5,7 @@ IDSD uses evidence to keep agent autonomy observable.
 ## Required Evidence
 
 - intent contract: goal, rules, non-goals, constraints, acceptance criteria
+- clarity gate: restated understanding, blocking questions, assumptions, and explicit approval
 - agent cards: selected responsibilities and stop conditions
 - decision ledger: assumptions, rejected options, chosen path, risk
 - acceptance evidence: how the work will be proven complete

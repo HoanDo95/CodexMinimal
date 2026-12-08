@@ -9,6 +9,8 @@ Written by `idsd-orchestrator` by default:
 - `docs/codexminimal/idsd/YYYY-MM-DD-<topic>-intent.md`
 
 The package contains intent contract, solution challenge, system design gate, ADR-style decisions, bounded specification, task breakdown, QA evidence, test contract, selected agent cards, acceptance evidence, implementation handoff, verification, and report outline.
+The intent contract starts with a `codexminimal:intent` block. Phase planning
+requires `status: approved` and no blocking questions; see [IDSD](idsd.md#requirement-clarity-gate).
 
 Scaffold with:
 

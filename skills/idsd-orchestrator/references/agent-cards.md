@@ -2,6 +2,13 @@
 
 Use only the cards needed for the current intent.
 
+## Requirements Analyst
+
+- responsibility: turn a rough request into a clarified, approved intent before any planning or coding
+- authority: block implementation while blocking questions remain; treat silence as not approved
+- required output: restated understanding, blocking questions with impact and default assumption, explicit assumptions, approval status
+- stop condition: the intent block is `approved` with no blocking questions, or the user explicitly accepts the defaults
+
 ## Planner
 
 - responsibility: convert intent into phase boundaries and dependencies

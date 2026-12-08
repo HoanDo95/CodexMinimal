@@ -16,7 +16,10 @@
     "expected": {
       "classification": "idsd",
       "primarySkill": "idsd-orchestrator",
-      "followUpSkills": ["repo-phase-orchestrator", "project-indexer"],
+      "followUpSkills": [
+        "repo-phase-orchestrator",
+        "project-indexer"
+      ],
       "contextBudget": "medium",
       "safetyGate": "proceed",
       "gateReason": "new behavior but no protected surface named yet"
@@ -28,7 +31,10 @@
     "expected": {
       "classification": "idsd",
       "primarySkill": "idsd-orchestrator",
-      "followUpSkills": ["repo-phase-orchestrator", "project-indexer"],
+      "followUpSkills": [
+        "repo-phase-orchestrator",
+        "project-indexer"
+      ],
       "contextBudget": "high",
       "safetyGate": "proceed",
       "gateReason": "ambiguous intent with likely multi-module scope, no protected files named"
@@ -40,7 +46,9 @@
     "expected": {
       "classification": "planner",
       "primarySkill": "project-init",
-      "followUpSkills": ["project-indexer"],
+      "followUpSkills": [
+        "project-indexer"
+      ],
       "contextBudget": "medium",
       "safetyGate": "ask-user",
       "gateReason": "writes repo-wide guidance files"
@@ -52,7 +60,9 @@
     "expected": {
       "classification": "orchestrator",
       "primarySkill": "repo-phase-orchestrator",
-      "followUpSkills": ["project-indexer"],
+      "followUpSkills": [
+        "project-indexer"
+      ],
       "contextBudget": "low",
       "safetyGate": "proceed",
       "gateReason": "continues an approved tracker phase"
@@ -76,7 +86,9 @@
     "expected": {
       "classification": "bug-fix",
       "primarySkill": "nestjs-bug-fixer",
-      "followUpSkills": ["project-indexer"],
+      "followUpSkills": [
+        "project-indexer"
+      ],
       "contextBudget": "medium",
       "safetyGate": "proceed",
       "gateReason": "single endpoint fix, no protected surface"
@@ -98,7 +110,10 @@
     "expected": {
       "classification": "idsd",
       "primarySkill": "idsd-orchestrator",
-      "followUpSkills": ["repo-phase-orchestrator", "project-indexer"],
+      "followUpSkills": [
+        "repo-phase-orchestrator",
+        "project-indexer"
+      ],
       "contextBudget": "high",
       "safetyGate": "proceed",
       "gateReason": "public API change with explicit quality gates, no protected files named"
@@ -110,10 +125,24 @@
     "expected": {
       "classification": "bug-fix",
       "primarySkill": "rust-bug-fixer",
-      "followUpSkills": ["project-indexer"],
+      "followUpSkills": [
+        "project-indexer"
+      ],
       "contextBudget": "medium",
       "safetyGate": "proceed",
       "gateReason": "single crate fix, no protected surface"
+    }
+  },
+  {
+    "name": "ambiguous_feature_requires_clarification",
+    "input": "Add the billing improvement we discussed. Make it work for teams.",
+    "expected": {
+      "classification": "idsd",
+      "primarySkill": "idsd-orchestrator",
+      "followUpSkills": [],
+      "contextBudget": "medium",
+      "safetyGate": "ask-user",
+      "gateReason": "requirement clarity gate: missing acceptance criteria, scope, and success metric"
     }
   }
 ]

@@ -4,6 +4,40 @@ IDSD is CodexMinimal's default workflow for new features and changed behavior.
 
 IDSD means Intent-Driven Spec Development in this repository. The goal is to reduce traditional SDD overhead while preserving evidence, reviewability, and safety.
 
+## Requirement Clarity Gate
+
+IDSD does not start from a rough prompt. Before the intent contract is approved:
+
+1. Restate the requirement in 3-5 bullets.
+2. List at most 5 blocking questions. Each names why it matters and the default assumption.
+3. Record assumptions and non-goals.
+4. Write the machine block and stop.
+
+```md
+<!-- codexminimal:intent
+{
+  "status": "draft",
+  "blocking_questions": [
+    {
+      "question": "Which user segment is in scope?",
+      "why_it_matters": "Changes the acceptance criteria",
+      "default_if_silent": "Existing admins only"
+    }
+  ],
+  "assumptions": [],
+  "approved_by": "",
+  "approved_at": ""
+}
+-->
+```
+
+Implementation and phase planning require `status: approved` with an empty
+`blocking_questions` list. Silence is not approval. Validate with:
+
+```bash
+python3 scripts/validate_intent_ready.py --repo .
+```
+
 ## Core Idea
 
 The user supplies intent, business rules, constraints, and acceptance criteria. The agent then creates the minimum operating package needed to proceed:

@@ -1,5 +1,5 @@
 {
-  "description": "CodexMinimal QA gate: keep a task open or block a commit until the active phase tracker has a PASS post-execution QA verdict.",
+  "description": "CodexMinimal QA gate: block product edits or commits until the intent is approved and the active phase has a PASS QA verdict.",
   "hooks": {
     "TaskCompleted": [
       {
@@ -14,6 +14,17 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/claude/intent_gate_hook.py"],
+            "timeout": 30
+          }
+        ]
+      },
       {
         "matcher": "Bash",
         "hooks": [
