@@ -2,6 +2,20 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.3.1] - 2026-12-08
+
+### Added
+
+- machine-readable `<!-- codexminimal:qa {json} -->` verdict block with strict PASS/FAIL validation and markdown fallback
+- `scripts/preflight_commit.py` for runtime-state and protected-path checks before commit
+- Claude Code and OpenCode commit gates now run preflight before the QA verdict
+- preflight and machine-block smoke coverage in `check-codexminimal.sh`
+
+### Changed
+
+- protected-file tables are now machine-enforced with glob patterns and `CODEXMINIMAL_APPROVED_PATHS`
+- tracker docs, cheat sheet, and phase orchestrator instructions prefer the machine-readable verdict block
+
 ## [0.3.0] - 2026-12-08
 
 ### Added

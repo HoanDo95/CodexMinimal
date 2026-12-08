@@ -2,6 +2,10 @@
 
 Files and folders listed here must not be edited unless explicitly approved in the current task.
 
+The tables below are machine-enforced by `scripts/preflight_commit.py` before
+commit. Use glob patterns (`secrets/**`, `.env*`, `config/prod.*`). To approve a
+path for one commit, set `CODEXMINIMAL_APPROVED_PATHS` to the matching glob(s).
+
 ## Critical
 
 Critical paths require explicit approval before any edit.

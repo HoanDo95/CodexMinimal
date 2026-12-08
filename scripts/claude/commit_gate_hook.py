@@ -18,6 +18,7 @@ from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = PLUGIN_ROOT / "scripts" / "validate_qa_verdict.py"
+PREFLIGHT = PLUGIN_ROOT / "scripts" / "preflight_commit.py"
 COMMIT_RE = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 
 
@@ -72,6 +73,16 @@ def main() -> int:
     root = find_runtime_dir(cwd)
     if root is None:
         return 0
+
+    preflight = subprocess.run(
+        [sys.executable, str(PREFLIGHT), "--repo", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if preflight.returncode != 0:
+        detail = (preflight.stdout or preflight.stderr).strip().replace("\n", "; ")
+        return deny(f"Preflight blocked commit: {detail}")
 
     state = read_state(root / "docs" / "codexminimal" / "current-work.json")
     phase = str(state.get("currentPhase") or "").strip()

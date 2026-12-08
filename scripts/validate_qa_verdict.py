@@ -10,9 +10,12 @@ phase cannot satisfy a later one.
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
+
+QA_BLOCK_RE = re.compile(r"<!--\s*codexminimal:qa\s*(.*?)-->", re.DOTALL | re.IGNORECASE)
 
 
 def check(pattern: str, text: str, message: str, errors: list[str]) -> None:
@@ -36,7 +39,65 @@ def slice_phase(text: str, phase: str) -> str | None:
     return text[match.start() : end]
 
 
+def validate_machine_block(text: str, errors: list[str]) -> str | None:
+    match = QA_BLOCK_RE.search(text)
+    if not match:
+        return None
+
+    raw = match.group(1).strip()
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        errors.append(f"QA machine block is invalid JSON: {exc}")
+        return ""
+
+    if not isinstance(data, dict):
+        errors.append("QA machine block must be a JSON object")
+        return ""
+
+    verdict = str(data.get("verdict") or "").upper()
+    if verdict not in {"PASS", "FAIL", "BLOCKED"}:
+        errors.append("QA machine block verdict must be PASS, FAIL, or BLOCKED")
+
+    coverage = data.get("ac_coverage")
+    if not isinstance(coverage, dict):
+        errors.append("QA machine block ac_coverage must be an object")
+    else:
+        covered = coverage.get("covered")
+        total = coverage.get("total")
+        missing = coverage.get("missing")
+        if not isinstance(covered, int) or not isinstance(total, int):
+            errors.append("QA machine block ac_coverage needs integer covered and total")
+        elif covered > total:
+            errors.append("QA machine block ac_coverage covered cannot exceed total")
+        elif verdict == "PASS" and covered != total:
+            errors.append("QA machine block PASS requires covered == total")
+        if not isinstance(missing, list):
+            errors.append("QA machine block ac_coverage.missing must be a list")
+        elif verdict == "PASS" and missing:
+            errors.append("QA machine block PASS requires an empty ac_coverage.missing")
+
+    for key in ("affected_flows", "edge_cases", "test_gaps"):
+        if not isinstance(data.get(key), list):
+            errors.append(f"QA machine block {key} must be a list")
+
+    gaps = data.get("test_gaps")
+    if verdict == "PASS" and isinstance(gaps, list) and gaps:
+        errors.append("QA machine block PASS cannot have test_gaps")
+
+    changes = data.get("required_changes")
+    if verdict in {"FAIL", "BLOCKED"}:
+        if not isinstance(changes, list) or not changes:
+            errors.append("QA machine block FAIL/BLOCKED requires required_changes")
+
+    return verdict
+
+
 def validate_tracker(text: str, errors: list[str]) -> str:
+    block_verdict = validate_machine_block(text, errors)
+    if block_verdict is not None:
+        return block_verdict
+
     check(
         r"^#{1,4}\s*QA verdict",
         text,

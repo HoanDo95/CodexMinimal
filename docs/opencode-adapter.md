@@ -59,11 +59,17 @@ supported local path.
 `plugins/codexminimal/src/index.ts` registers:
 
 - a permission hook that denies `git commit` when the active phase tracker has
-  no PASS post-execution QA verdict;
+  no PASS post-execution QA verdict, or when `preflight_commit.py` finds stale
+  runtime state or an unapproved protected-path change;
 - a context hook that injects a short QA reminder into model requests while the
   active phase is not PASS;
 - three subagents: `codexminimal-senior-qa`, `codexminimal-verifier`,
   `codexminimal-reviewer`, each read-only at the hook level.
+
+The validator accepts a machine-readable
+`<!-- codexminimal:qa {json} -->` block first and markdown verdict fields as a
+fallback. `preflight_commit.py` is installed next to the validator through the
+skill assets manifest.
 
 The gate only activates when `docs/codexminimal/current-work.json` names a
 tracker and a current phase, so unrelated repositories are never blocked. It

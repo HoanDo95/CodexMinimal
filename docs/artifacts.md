@@ -53,6 +53,28 @@ Written by `repo-phase-orchestrator`:
 
 The tracker records status plus handoff evidence: what the completed phase delivered, how it maps back to the original intent, selected gate status, remaining gaps, and what the next phase must do based on the completed phase.
 
+Machine-readable QA verdict (preferred over prose fields):
+
+```md
+### QA verdict
+
+<!-- codexminimal:qa
+{
+  "verdict": "PASS",
+  "ac_coverage": {"covered": 3, "total": 3, "missing": []},
+  "affected_flows": ["checkout"],
+  "edge_cases": ["empty cart"],
+  "test_gaps": []
+}
+-->
+```
+
+Validate with `scripts/validate_qa_verdict.py --tracker <tracker> --phase "<phase>" --require-pass`.
+Markdown verdict fields are still accepted as a fallback.
+
+Before commit, `scripts/preflight_commit.py` also checks runtime state and
+protected-path changes. Claude Code and OpenCode call it from their commit gates.
+
 ## Harness Runtime State
 
 Maintained by `project-init` and `repo-phase-orchestrator`:

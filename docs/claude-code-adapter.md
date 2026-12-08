@@ -46,7 +46,8 @@ The plugin loads `hooks/hooks.json`, which registers two gates:
 
 - `TaskCompleted` runs `scripts/validate_qa_verdict.py --require-pass` and keeps
   the task open when the verdict is missing, FAIL, or BLOCKED.
-- `PreToolUse` on `Bash` runs `scripts/claude/commit_gate_hook.py` and denies a
+- `PreToolUse` on `Bash` runs `scripts/preflight_commit.py` for runtime-state and
+  protected-path checks, then `scripts/claude/commit_gate_hook.py` denies a
   `git commit` when the current phase has no PASS verdict.
 
 Both fail open when a repository has no CodexMinimal runtime state, so

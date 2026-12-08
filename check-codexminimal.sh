@@ -533,6 +533,104 @@ EOF
     pass "QA verdict helper rejects a FAIL phase section"
   fi
 
+  cat > "$tmp_home/block-pass.md" <<'EOF'
+# Tracker
+
+## Phase 1
+
+### QA verdict
+
+<!-- codexminimal:qa
+{
+  "verdict": "PASS",
+  "ac_coverage": {"covered": 1, "total": 1, "missing": []},
+  "affected_flows": ["checkout"],
+  "edge_cases": ["empty cart"],
+  "test_gaps": []
+}
+-->
+EOF
+
+  if python3 scripts/validate_qa_verdict.py \
+      --tracker "$tmp_home/block-pass.md" --phase "Phase 1" --require-pass >/dev/null 2>&1; then
+    pass "QA verdict helper accepts a machine PASS block"
+  else
+    fail "QA verdict helper rejected a machine PASS block"
+  fi
+
+  python3 - "$tmp_home/block-pass.md" "$tmp_home/block-fail.md" <<'PY'
+import sys
+from pathlib import Path
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+text = text.replace('"verdict": "PASS"', '"verdict": "FAIL"')
+text = text.replace('"covered": 1, "total": 1, "missing": []', '"covered": 0, "total": 1, "missing": ["checkout"]')
+text = text.replace('"test_gaps": []', '"test_gaps": ["checkout"], "required_changes": ["implement checkout"]')
+Path(sys.argv[2]).write_text(text, encoding="utf-8")
+PY
+
+  if python3 scripts/validate_qa_verdict.py \
+      --tracker "$tmp_home/block-fail.md" --phase "Phase 1" --require-pass >/dev/null 2>&1; then
+    fail "QA verdict helper accepted a machine FAIL block"
+  else
+    pass "QA verdict helper rejects a machine FAIL block"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
+run_preflight_smoke() {
+  local tmp_home
+  local repo
+  tmp_home="$(mktemp -d "/tmp/codexminimal-preflight-XXXXXX")"
+  repo="$tmp_home/repo"
+  mkdir -p "$repo/docs/codexminimal" "$repo/docs/ai" "$repo/secrets"
+
+  git -C "$repo" init -q
+  git -C "$repo" config user.email "test@example.com"
+  git -C "$repo" config user.name "Test"
+
+  cat > "$repo/docs/codexminimal/current-work.json" <<'EOF'
+{"version": 1, "topic": "smoke", "status": "idle", "currentStage": "", "currentPhase": ""}
+EOF
+
+  cat > "$repo/docs/ai/protected-files.md" <<'EOF'
+# Protected Files
+
+## Critical
+
+| Path | Reason | Approval Required |
+|---|---|---|
+| `secrets/app.env` | secret | yes |
+EOF
+
+  printf 'secret\n' > "$repo/secrets/app.env"
+  git -C "$repo" add secrets/app.env
+
+  local output
+  output="$(python3 scripts/preflight_commit.py --repo "$repo" 2>&1 || true)"
+  if grep -q "protected path changed" <<<"$output"; then
+    pass "Preflight blocks a changed protected path"
+  else
+    fail "Preflight allowed a changed protected path"
+  fi
+
+  if CODEXMINIMAL_APPROVED_PATHS="secrets/app.env" \
+      python3 scripts/preflight_commit.py --repo "$repo" >/dev/null 2>&1; then
+    pass "Preflight allows an explicitly approved protected path"
+  else
+    fail "Preflight rejected an explicitly approved protected path"
+  fi
+
+  printf '{}\n' > "$repo/docs/codexminimal/artifact-registry.json"
+  printf '{}\n' > "$repo/docs/codexminimal/telemetry.json"
+
+  output="$(python3 scripts/preflight_commit.py --repo "$repo" 2>&1 || true)"
+  if grep -q "runtime state invalid" <<<"$output"; then
+    pass "Preflight blocks stale runtime state"
+  else
+    fail "Preflight allowed stale runtime state"
+  fi
+
   rm -rf "$tmp_home"
 }
 
@@ -704,6 +802,7 @@ check_file opencode-plugin/src/index.ts
 check_file opencode-commands/qa.md
 check_file opencode-commands/verify.md
 check_file opencode-commands/idsd.md
+check_file skills/repo-phase-orchestrator/assets/qa-verdict-block.md
 check_file templates/AGENTS.md
 check_nonempty_file README.md
 check_nonempty_file docs/idsd-architecture-report.html
@@ -914,6 +1013,7 @@ PY_SCRIPTS=(
   scripts/bootstrap_docs_ai.py
   scripts/validate_context_map.py
   scripts/validate_qa_verdict.py
+  scripts/preflight_commit.py
   scripts/sync_versions.py
   scripts/report_telemetry.py
   scripts/claude/qa_verdict_hook.py
@@ -1016,6 +1116,7 @@ if command -v python3 >/dev/null 2>&1; then
   run_idsd_scaffold_smoke
   run_idsd_trace_smoke
   run_qa_verdict_smoke
+  run_preflight_smoke
   run_claude_hook_smoke
   run_opencode_project_smoke
   run_telemetry_report_smoke

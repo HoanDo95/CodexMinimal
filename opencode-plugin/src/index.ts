@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
-import { isAbsolute, join } from "node:path"
+import { isAbsolute, dirname, join } from "node:path"
 import { spawnSync } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
 
@@ -39,6 +39,25 @@ function findValidator(root: string): string | undefined {
     join(root, "scripts", "validate_qa_verdict.py"),
   ]
   return candidates.find((candidate) => candidate && existsSync(candidate))
+}
+
+function findPreflight(root: string): string | undefined {
+  const configured = process.env.CODEXMINIMAL_PREFLIGHT
+  const validator = findValidator(root)
+  const candidates = [
+    configured,
+    validator ? join(dirname(validator), "preflight_commit.py") : undefined,
+    join(root, "scripts", "preflight_commit.py"),
+  ]
+  return candidates.find((candidate) => candidate && existsSync(candidate))
+}
+
+function preflight(root: string): { ok: boolean; detail: string } {
+  const script = findPreflight(root)
+  if (!script) return { ok: true, detail: "preflight not installed" }
+  const result = spawnSync(PYTHON, [script, "--repo", root], { encoding: "utf8", timeout: 10_000 })
+  if (result.error) return { ok: true, detail: `preflight could not run: ${result.error.message}` }
+  return { ok: result.status === 0, detail: (result.stdout || result.stderr || "").trim() }
 }
 
 export function qaStatus(directory: string): QaStatus {
@@ -151,6 +170,13 @@ export default Plugin.define({
         if (!COMMIT_RE.test(command)) return
 
         const session = await ctx.session.get({ sessionID: event.sessionID })
+        const pre = preflight(session.location.directory)
+        if (!pre.ok) {
+          event.effect = "deny"
+          event.message = `Preflight blocked commit: ${pre.detail}`
+          return
+        }
+
         const status = qaStatus(session.location.directory)
         if (!status.active || status.pass) return
 

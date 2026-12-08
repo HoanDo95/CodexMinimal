@@ -118,3 +118,16 @@ Continue CodexMinimal next phase.
   `user feedback -> docs/ai/rule-registry.md (Promoted Feedback Rules)`
 - Improvement evidence:
   `idsd-traces/<topic> + telemetry.json -> policy/eval improvement`
+
+## QA Gate Nhớ Nhanh
+
+- Ghi verdict máy đọc được trong tracker:
+  `<!-- codexminimal:qa {json} -->` (xem `skills/repo-phase-orchestrator/assets/qa-verdict-block.md`)
+- Validate phase:
+  `python3 scripts/validate_qa_verdict.py --tracker <tracker> --phase "Phase 1" --require-pass`
+- Preflight trước commit:
+  `python3 scripts/preflight_commit.py --repo .`
+- Bypass commit gate có chủ đích:
+  `CODEXMINIMAL_SKIP_COMMIT_GATE=1`
+- Approve protected path cho một commit:
+  `CODEXMINIMAL_APPROVED_PATHS="secrets/app.env"`

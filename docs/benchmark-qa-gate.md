@@ -11,7 +11,8 @@ Claude Code enforces the same referee through two plugin hooks:
 `TaskCompleted` blocks task completion and `PreToolUse` on `Bash` denies a
 `git commit` when the active phase has no PASS verdict. OpenCode enforces it
 through the `codexminimal` plugin permission hook, which denies the same commit.
-Both fail open outside CodexMinimal repositories.
+Both commit gates also run `scripts/preflight_commit.py` for runtime-state and
+protected-path checks. All gates fail open outside CodexMinimal repositories.
 
 Bypass coverage is measured locally through the 2 QA-bypass golden cases
 (`phase_done_without_qa_verdict_blocks_advance`,

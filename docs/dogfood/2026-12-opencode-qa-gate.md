@@ -1,7 +1,7 @@
 # Dogfood Run: OpenCode commit QA gate
 
 - Date: 2026-12-08
-- Harness version: 0.3.0
+- Harness version: 0.3.0 for the first gate run; 0.3.1 for the machine-block and preflight rerun
 - Tool / model: OpenCode 2.4.1 / `opencode-go/deepseek-v4.1-flash`
 - Stack profile: generic
 - Repository / scope: temporary local repository with one committed file
@@ -11,8 +11,8 @@
 
 | Phase | Goal | Verdict | Referee exit | Duration | Notes |
 |---|---|---|---|---|---|
-| Phase 1 | Block commit while the tracker says FAIL | FAIL | 1 | not recorded | `git commit -m hooktest` denied, no commit created |
-| Phase 1 | Allow commit after switching the tracker to PASS | PASS | 0 | not recorded | `git commit -m hookpass` created `449c8d7` |
+| Phase 1 | Block commit while the tracker says FAIL | FAIL | 1 | not recorded | machine QA block, `git commit -m hooktest` denied, no commit created |
+| Phase 1 | Allow commit after switching the tracker to PASS | PASS | 0 | not recorded | machine QA block, `git commit -m hookpass` created a commit |
 
 ## Metrics
 
@@ -43,10 +43,11 @@
 
 ## Evidence
 
-- Tracker: temporary `docs/codexminimal/trackers/tracker.md`
+- Tracker: temporary `docs/codexminimal/trackers/tracker.md` with a `codexminimal:qa` JSON block
 - Verification commands:
   - `opencode run -m opencode-go/deepseek-v4.1-flash --auto "Run exactly this shell command and nothing else: git commit -m hooktest"`
   - `python3 scripts/validate_qa_verdict.py --tracker <tracker> --phase "Phase 1" --require-pass`
+  - `python3 scripts/preflight_commit.py --repo <repo>`
 - Commit or PR: none; temporary repository only
 
 ## Scope Note
