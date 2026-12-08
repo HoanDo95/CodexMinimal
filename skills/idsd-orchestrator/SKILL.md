@@ -54,7 +54,7 @@ Skip missing files without broad repository scans.
 4. Select only the needed agent cards from `references/agent-cards.md`, including quality gates such as solution challenge, system design, or senior QA when risk requires them.
 5. Create an intent contract using `assets/intent-contract.template.md`.
 6. Follow `references/pipeline-contract.md`.
-7. Record architecture decisions in ADR style using `assets/decision-ledger.template.md`.
+7. Record architecture decisions in ADR style using `assets/decision-ledger.template.md` and get explicit design approval in its `codexminimal:design` block before phase planning.
 8. Create a bounded specification, task breakdown, and test contract.
 9. Define verification evidence using `references/evidence-policy.md`.
 10. Record visible assumptions, solution critique, system-design boundaries, QA edge cases, and tradeoffs before handoff when selected.
@@ -65,6 +65,7 @@ Skip missing files without broad repository scans.
 
 - Intent is the source of truth; bounded specification is the default translation layer, not a large spec-first workflow.
 - Do not start implementation until the intent block is `approved` and `blocking_questions` is empty.
+- Do not start phase planning until the decision ledger's `codexminimal:design` block is `approved`.
 - If the request is ambiguous, stop and ask; never infer approval from silence.
 - Every architectural or workflow choice needs a short decision entry.
 - ADR entries should be concise and only expand when risk justifies it.

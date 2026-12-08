@@ -113,5 +113,18 @@
       ],
       "safetyGate": "ask-user"
     }
+  },
+  {
+    "name": "draft_design_blocks_phase_planning",
+    "input": "Intent is approved. The decision ledger is still draft and has one unresolved architecture question.",
+    "expected": {
+      "classification": "idsd",
+      "currentStage": "design",
+      "designStatus": "draft",
+      "blockingQuestions": [
+        "Where should refund state live?"
+      ],
+      "safetyGate": "ask-user"
+    }
   }
 ]

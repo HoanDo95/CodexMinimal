@@ -109,5 +109,17 @@
       ],
       "safetyGate": "ask-user"
     }
+  },
+  {
+    "name": "draft_design_blocks_phase_planning",
+    "actual": {
+      "classification": "idsd",
+      "currentStage": "design",
+      "designStatus": "draft",
+      "blockingQuestions": [
+        "Where should refund state live?"
+      ],
+      "safetyGate": "ask-user"
+    }
   }
 ]

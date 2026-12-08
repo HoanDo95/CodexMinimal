@@ -21,6 +21,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = PLUGIN_ROOT / "scripts" / "validate_qa_verdict.py"
 PREFLIGHT = PLUGIN_ROOT / "scripts" / "preflight_commit.py"
 INTENT = PLUGIN_ROOT / "scripts" / "validate_intent_ready.py"
+DESIGN = PLUGIN_ROOT / "scripts" / "validate_design_ready.py"
 COMMIT_RE = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 WRITE_RE = re.compile(
     r"(\s|^)(>>?|tee\b|sed\s+-i\b|perl\s+-pi\b|cp\b|mv\b|rm\b|touch\b|mkdir\b|chmod\b|chown\b)"
@@ -93,6 +94,16 @@ def main() -> int:
     if intent.returncode != 0:
         detail = (intent.stdout or intent.stderr).strip().replace("\n", "; ")
         return deny(f"Requirement clarity gate: {detail}")
+
+    design = subprocess.run(
+        [sys.executable, str(DESIGN), "--repo", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if design.returncode != 0:
+        detail = (design.stdout or design.stderr).strip().replace("\n", "; ")
+        return deny(f"Design approval gate: {detail}")
 
     if not is_commit:
         return 0

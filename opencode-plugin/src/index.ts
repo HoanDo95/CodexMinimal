@@ -80,6 +80,25 @@ function intentReady(root: string): { ok: boolean; detail: string } {
   return { ok: result.status === 0, detail: (result.stdout || result.stderr || "").trim() }
 }
 
+function findDesignValidator(root: string): string | undefined {
+  const configured = process.env.CODEXMINIMAL_DESIGN_VALIDATOR
+  const validator = findValidator(root)
+  const candidates = [
+    configured,
+    validator ? join(dirname(validator), "validate_design_ready.py") : undefined,
+    join(root, "scripts", "validate_design_ready.py"),
+  ]
+  return candidates.find((candidate) => candidate && existsSync(candidate))
+}
+
+function designReady(root: string): { ok: boolean; detail: string } {
+  const script = findDesignValidator(root)
+  if (!script) return { ok: true, detail: "design validator not installed" }
+  const result = spawnSync(PYTHON, [script, "--repo", root], { encoding: "utf8", timeout: 10_000 })
+  if (result.error) return { ok: true, detail: `design validator could not run: ${result.error.message}` }
+  return { ok: result.status === 0, detail: (result.stdout || result.stderr || "").trim() }
+}
+
 const REQUIREMENTS_ANALYST_SYSTEM = `You are the CodexMinimal Requirements Analyst.
 
 Restate the request in 3-5 bullets, list at most 5 blocking questions (each with
@@ -215,6 +234,13 @@ export default Plugin.define({
             event.message = `Requirement clarity gate: ${intent.detail}`
             return
           }
+
+          const design = designReady(session.location.directory)
+          if (!design.ok) {
+            event.effect = "deny"
+            event.message = `Design approval gate: ${design.detail}`
+            return
+          }
           return
         }
 
@@ -228,6 +254,12 @@ export default Plugin.define({
           if (!intent.ok) {
             event.effect = "deny"
             event.message = `Requirement clarity gate: ${intent.detail}`
+            return
+          }
+          const design = designReady(session.location.directory)
+          if (!design.ok) {
+            event.effect = "deny"
+            event.message = `Design approval gate: ${design.detail}`
             return
           }
           return
@@ -244,6 +276,13 @@ export default Plugin.define({
         if (!intent.ok) {
           event.effect = "deny"
           event.message = `Requirement clarity gate: ${intent.detail}`
+          return
+        }
+
+        const design = designReady(session.location.directory)
+        if (!design.ok) {
+          event.effect = "deny"
+          event.message = `Design approval gate: ${design.detail}`
           return
         }
 

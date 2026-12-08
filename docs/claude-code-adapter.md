@@ -45,14 +45,14 @@ short names (`/task-router`).
 The plugin loads `hooks/hooks.json`, which registers three gates:
 
 - `PreToolUse` on `Edit|Write` runs `scripts/claude/intent_gate_hook.py` and
-  denies product edits until the intent block is approved. Documentation paths
-  stay editable so the agent can record the intent contract.
+  denies product edits until the intent and design blocks are approved.
+  Documentation paths stay editable so the agent can record the contracts.
 - `TaskCompleted` runs the intent gate and `scripts/validate_qa_verdict.py
   --require-pass`, keeping the task open when either gate fails.
 - `PreToolUse` on `Bash` runs `scripts/preflight_commit.py` for runtime-state and
   protected-path checks, then `scripts/claude/commit_gate_hook.py` denies a
-  `git commit` when the intent is unapproved or the current phase has no PASS
-  verdict.
+  `git commit` when the intent or design is unapproved or the current phase has
+  no PASS verdict.
 
 Both fail open when a repository has no CodexMinimal runtime state, so
 unrelated work is never blocked. `CODEXMINIMAL_SKIP_COMMIT_GATE=1` bypasses the

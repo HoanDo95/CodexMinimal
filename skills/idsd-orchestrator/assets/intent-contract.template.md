@@ -27,7 +27,9 @@ raw prompt.
 
 ## Architecture Decision
 
-Use ADR-style entries. Keep each decision short.
+Use ADR-style entries. Keep each decision short. Record the approval in the
+decision ledger's `codexminimal:design` block; phase planning requires
+`status: approved`.
 
 ## Solution Challenge
 

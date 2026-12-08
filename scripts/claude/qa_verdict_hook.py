@@ -19,6 +19,7 @@ from pathlib import Path
 PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = PLUGIN_ROOT / "scripts" / "validate_qa_verdict.py"
 INTENT = PLUGIN_ROOT / "scripts" / "validate_intent_ready.py"
+DESIGN = PLUGIN_ROOT / "scripts" / "validate_design_ready.py"
 
 
 def find_runtime_dir(cwd: Path) -> Path | None:
@@ -63,6 +64,17 @@ def main() -> int:
     if intent.returncode != 0:
         detail = (intent.stdout or intent.stderr).strip().replace("\n", "; ")
         print(json.dumps({"decision": "block", "reason": f"Requirement clarity gate: {detail}"}))
+        return 0
+
+    design = subprocess.run(
+        [sys.executable, str(DESIGN), "--repo", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if design.returncode != 0:
+        detail = (design.stdout or design.stderr).strip().replace("\n", "; ")
+        print(json.dumps({"decision": "block", "reason": f"Design approval gate: {detail}"}))
         return 0
 
     state = read_state(root / "docs" / "codexminimal" / "current-work.json")

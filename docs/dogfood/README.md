@@ -40,6 +40,7 @@ Keep at least one completed run for each active profile:
 
 | Date | Repository | Stack | Phases | Bypass | Result | Evidence |
 |---|---|---|---|---|---|---|
+| 2026-12-08 | generic temp repo | generic / OpenCode | 1 | 0 | PASS | [run](2026-12-design-gate.md) |
 | 2026-12-08 | generic temp repo | generic / OpenCode | 1 | 0 | PASS | [run](2026-12-intent-gate.md) |
 | 2026-12-08 | generic temp repo | generic / OpenCode | 1 | 0 | PASS | [run](2026-12-opencode-qa-gate.md) |
 | pending | NestJS target | nestjs | - | - | pending | - |

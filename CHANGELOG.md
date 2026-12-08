@@ -2,6 +2,22 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.5.0] - 2026-12-08
+
+### Added
+
+- Design Approval Gate: `codexminimal:design` block with decisions, blocking questions, and explicit approval
+- `scripts/validate_design_ready.py` with strict design/phase-plan enforcement and legacy fail-open
+- Claude and OpenCode hooks block product edits and commits while design is unapproved
+- `/codexminimal/design` command and design gate smoke coverage
+- golden case for draft design blocking phase planning
+
+### Changed
+
+- IDSD requires design approval before phase planning
+- CLI `verify` includes the design gate
+- agent card and evidence policy require an approved decision ledger
+
 ## [0.4.1] - 2026-12-08
 
 ### Changed

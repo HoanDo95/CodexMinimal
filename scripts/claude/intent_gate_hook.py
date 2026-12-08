@@ -13,6 +13,7 @@ from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = PLUGIN_ROOT / "scripts" / "validate_intent_ready.py"
+DESIGN = PLUGIN_ROOT / "scripts" / "validate_design_ready.py"
 DOC_SUFFIXES = ("AGENTS.md", "CLAUDE.md")
 
 
@@ -77,6 +78,15 @@ def main() -> int:
         check=False,
     )
     if result.returncode == 0:
+        design = subprocess.run(
+            [sys.executable, str(DESIGN), "--repo", str(root)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if design.returncode != 0:
+            detail = (design.stdout or design.stderr).strip().replace("\n", "; ")
+            return deny(f"Design approval gate: {detail}")
         return 0
 
     detail = (result.stdout or result.stderr).strip().replace("\n", "; ")

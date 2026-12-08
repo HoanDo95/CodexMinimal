@@ -105,6 +105,9 @@ def cmd_verify(args: argparse.Namespace) -> int:
     if run("validate_intent_ready.py", "--repo", repo) != 0:
         failures += 1
 
+    if run("validate_design_ready.py", "--repo", repo) != 0:
+        failures += 1
+
     state = {}
     if (runtime / "current-work.json").is_file():
         try:

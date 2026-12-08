@@ -6,7 +6,7 @@ Default pipeline:
 2. Intent: capture user goal, business rules, constraints, non-goals, and acceptance criteria.
 3. Solution Challenge: compare viable options, reject weak alternatives, and record why the selected path survives counterarguments.
 4. System Design Gate: record architecture, API, data, integration, failure-mode, compatibility, and operational boundaries when risk requires it.
-5. Architecture Decision: record ADR-style decisions with selected path, rejected options, risk, and evidence.
+5. Architecture Decision: record ADR-style decisions with selected path, rejected options, risk, and evidence; get explicit design approval before phase planning.
 6. Specification: write a bounded specification, not a full document set.
 7. Task Breakdown: split implementation into ordered, reviewable tasks.
 8. QA Evidence: define edge cases, regression targets, and acceptance evidence before execution from ticket AC.

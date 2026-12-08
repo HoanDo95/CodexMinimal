@@ -38,6 +38,37 @@ Implementation and phase planning require `status: approved` with an empty
 python3 scripts/validate_intent_ready.py --repo .
 ```
 
+## Design Approval Gate
+
+Before phase planning, the decision ledger must contain an approved
+`codexminimal:design` block:
+
+```md
+<!-- codexminimal:design
+{
+  "status": "draft",
+  "decisions": [
+    {
+      "decision": "Where refund state lives",
+      "options": ["order row", "separate ledger"],
+      "selected_path": "separate ledger",
+      "risk": "medium"
+    }
+  ],
+  "blocking_questions": [],
+  "approved_by": "",
+  "approved_at": ""
+}
+-->
+```
+
+Phase planning requires `status: approved`, at least one decision, no blocking
+questions, and explicit approval fields. Validate with:
+
+```bash
+python3 scripts/validate_design_ready.py --repo .
+```
+
 ## Core Idea
 
 The user supplies intent, business rules, constraints, and acceptance criteria. The agent then creates the minimum operating package needed to proceed:

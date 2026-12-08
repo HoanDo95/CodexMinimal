@@ -19,8 +19,8 @@ Use only the cards needed for the current intent.
 ## Architect
 
 - responsibility: expose boundary, data-flow, and integration decisions
-- authority: compare options and recommend one
-- required output: decision ledger entries with tradeoffs
+- authority: compare options and recommend one; block phase planning until the decision ledger is approved
+- required output: decision ledger entries with tradeoffs and an approved `codexminimal:design` block
 - stop condition: major structural decisions are visible and reviewable
 
 ## Solution Challenger

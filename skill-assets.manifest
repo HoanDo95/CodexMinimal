@@ -33,3 +33,4 @@ scripts/validate_context_map.py|project-indexer/scripts/validate_context_map.py
 scripts/validate_qa_verdict.py|repo-phase-orchestrator/scripts/validate_qa_verdict.py
 scripts/preflight_commit.py|repo-phase-orchestrator/scripts/preflight_commit.py
 scripts/validate_intent_ready.py|repo-phase-orchestrator/scripts/validate_intent_ready.py
+scripts/validate_design_ready.py|repo-phase-orchestrator/scripts/validate_design_ready.py

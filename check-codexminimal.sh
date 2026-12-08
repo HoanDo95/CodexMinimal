@@ -779,6 +779,110 @@ PY
   rm -rf "$tmp_home"
 }
 
+run_design_gate_smoke() {
+  local tmp_home
+  local repo
+  tmp_home="$(mktemp -d "/tmp/codexminimal-design-XXXXXX")"
+  repo="$tmp_home/repo"
+  mkdir -p "$repo/docs/codexminimal/idsd"
+
+  cat > "$repo/docs/codexminimal/current-work.json" <<'EOF'
+{"version": 1, "topic": "smoke", "status": "active", "currentStage": "design", "currentPhase": "", "specPath": "docs/codexminimal/idsd/topic-intent.md"}
+EOF
+
+  cat > "$repo/docs/codexminimal/idsd/topic-intent.md" <<'EOF'
+# Intent
+
+<!-- codexminimal:intent
+{
+  "status": "approved",
+  "blocking_questions": [],
+  "assumptions": [],
+  "approved_by": "user",
+  "approved_at": "2026-12-08"
+}
+-->
+EOF
+
+  if python3 scripts/validate_design_ready.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Design gate allowed design stage without a decision ledger"
+  else
+    pass "Design gate blocks design stage without a decision ledger"
+  fi
+
+  cat > "$repo/docs/codexminimal/idsd/topic-design.md" <<'EOF'
+# Decision Ledger
+
+<!-- codexminimal:design
+{
+  "status": "draft",
+  "decisions": [{"decision": "Where refund state lives", "selected_path": "ledger"}],
+  "blocking_questions": ["Where should refund state live?"],
+  "approved_by": "",
+  "approved_at": ""
+}
+-->
+EOF
+
+  if python3 scripts/validate_design_ready.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Design gate allowed a draft decision ledger"
+  else
+    pass "Design gate blocks a draft decision ledger"
+  fi
+
+  python3 - "$repo/docs/codexminimal/idsd/topic-design.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace('"status": "draft"', '"status": "approved"')
+text = text.replace('"approved_by": ""', '"approved_by": "user"')
+text = text.replace('"approved_at": ""', '"approved_at": "2026-12-08"')
+path.write_text(text, encoding="utf-8")
+PY
+
+  if python3 scripts/validate_design_ready.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Design gate allowed approved design with blocking questions"
+  else
+    pass "Design gate blocks approved design with blocking questions"
+  fi
+
+  python3 - "$repo/docs/codexminimal/idsd/topic-design.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace('"blocking_questions": ["Where should refund state live?"]', '"blocking_questions": []')
+path.write_text(text, encoding="utf-8")
+PY
+
+  if python3 scripts/validate_design_ready.py --repo "$repo" >/dev/null 2>&1; then
+    pass "Design gate accepts an approved decision ledger"
+  else
+    fail "Design gate rejected a valid approved decision ledger"
+  fi
+
+  python3 - "$repo/docs/codexminimal/idsd/topic-design.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace('"status": "approved"', '"status": "draft"')
+text = text.replace('"blocking_questions": []', '"blocking_questions": ["Where should refund state live?"]')
+path.write_text(text, encoding="utf-8")
+PY
+
+  local output
+  output="$(printf '{"cwd":"%s","tool_name":"Edit","tool_input":{"file_path":"%s/src/a.ts"}}' "$repo" "$repo" | python3 scripts/claude/intent_gate_hook.py 2>&1 || true)"
+  if grep -q "Design approval gate" <<<"$output"; then
+    pass "Claude hook blocks product edits while design is draft"
+  else
+    fail "Claude hook allowed product edits while design is draft"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
 run_telemetry_report_smoke() {
   local tmp_home
   tmp_home="$(mktemp -d "/tmp/codexminimal-telemetry-XXXXXX")"
@@ -951,6 +1055,7 @@ check_file agents/reviewer.md
 check_file opencode-plugin/package.json
 check_file opencode-plugin/src/index.ts
 check_file opencode-commands/clarify.md
+check_file opencode-commands/design.md
 check_file opencode-commands/qa.md
 check_file opencode-commands/verify.md
 check_file opencode-commands/idsd.md
@@ -1107,6 +1212,7 @@ DOCS=(
   docs/dogfood/template.md
   docs/dogfood/2026-12-opencode-qa-gate.md
   docs/dogfood/2026-12-intent-gate.md
+  docs/dogfood/2026-12-design-gate.md
 )
 
 for file in "${DOCS[@]}"; do
@@ -1169,6 +1275,7 @@ PY_SCRIPTS=(
   scripts/validate_context_map.py
   scripts/validate_qa_verdict.py
   scripts/validate_intent_ready.py
+  scripts/validate_design_ready.py
   scripts/preflight_commit.py
   scripts/codexminimal.py
   scripts/sync_versions.py
@@ -1275,6 +1382,7 @@ if command -v python3 >/dev/null 2>&1; then
   run_qa_verdict_smoke
   run_preflight_smoke
   run_intent_gate_smoke
+  run_design_gate_smoke
   run_claude_hook_smoke
   run_opencode_project_smoke
   run_telemetry_report_smoke

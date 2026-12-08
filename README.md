@@ -10,6 +10,7 @@ CodexMinimal không cố trở thành một super-agent. Nó là lớp điều p
 - giữ durable rules, project memory và runtime state
 - ép feature mới đi qua IDSD pipeline: intent, ADR, bounded spec, tasks, tests, implementation handoff, verification và report
 - **Requirement Clarity Gate**: restate requirement, hỏi blocking questions, chỉ code khi intent được approve rõ ràng
+- **Design Approval Gate**: chốt architecture decisions và approve trước khi tạo phase plan
 - tách stack-specific workflow như `nestjs` và `rust` khỏi core
 - ưu tiên index-first lookup để giảm context scan thừa
 - chạy readiness, install smoke test và eval để tránh skill/profile hỏng âm thầm

@@ -12,6 +12,12 @@ The package contains intent contract, solution challenge, system design gate, AD
 The intent contract starts with a `codexminimal:intent` block. Phase planning
 requires `status: approved` and no blocking questions; see [IDSD](idsd.md#requirement-clarity-gate).
 
+## Decision Ledger
+
+The decision ledger carries the `codexminimal:design` block. Phase planning
+requires `status: approved`, at least one decision, and no blocking questions.
+See [IDSD](idsd.md#design-approval-gate).
+
 Scaffold with:
 
 ```bash

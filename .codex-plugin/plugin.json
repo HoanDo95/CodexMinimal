@@ -1,6 +1,6 @@
 {
   "name": "codexminimal",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Minimal tool-agnostic harness for intent-driven software delivery, index-first routing, and lightweight workflow evidence.",
   "author": {
     "name": "CodexMinimal"

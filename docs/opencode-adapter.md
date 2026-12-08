@@ -58,10 +58,10 @@ supported local path.
 
 `plugins/codexminimal/src/index.ts` registers:
 
-- a permission hook that denies product edits before the intent block is
-  approved, denies `git commit` when the active phase tracker has no PASS
-  post-execution QA verdict, or when `preflight_commit.py` finds stale runtime
-  state or an unapproved protected-path change;
+- a permission hook that denies product edits before the intent and design
+  blocks are approved, denies `git commit` when the active phase tracker has no
+  PASS post-execution QA verdict, or when `preflight_commit.py` finds stale
+  runtime state or an unapproved protected-path change;
 - a context hook that injects a short QA reminder into model requests while the
   active phase is not PASS;
 - four subagents: `codexminimal-requirements-analyst`, `codexminimal-senior-qa`,
@@ -86,6 +86,7 @@ Set `CODEXMINIMAL_PYTHON` to change the interpreter and
 | Command | Purpose |
 |---|---|
 | `/codexminimal/clarify` | Restate a rough request, ask blocking questions, and get explicit approval |
+| `/codexminimal/design` | Draft architecture decisions and get explicit design approval |
 | `/codexminimal/qa` | Run the post-execution QA gate: ticket AC vs diff, affected flows, edge cases, verdict |
 | `/codexminimal/verify` | Validate the active phase verdict before commit or advance |
 | `/codexminimal/idsd` | Start an IDSD intent package for a feature |

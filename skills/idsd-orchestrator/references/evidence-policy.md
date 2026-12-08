@@ -7,7 +7,7 @@ IDSD uses evidence to keep agent autonomy observable.
 - intent contract: goal, rules, non-goals, constraints, acceptance criteria
 - clarity gate: restated understanding, blocking questions, assumptions, and explicit approval
 - agent cards: selected responsibilities and stop conditions
-- decision ledger: assumptions, rejected options, chosen path, risk
+- decision ledger: assumptions, rejected options, chosen path, risk, and design approval
 - acceptance evidence: how the work will be proven complete
 - solution challenge: alternatives, rejected paths, counterarguments, and residual risk when the solution is non-obvious
 - system design gate: boundary, data-flow, failure-mode, compatibility, and operational notes when public contracts or architecture are touched
