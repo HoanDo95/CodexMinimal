@@ -21,6 +21,11 @@ CodexMinimal is usable locally, but release quality depends on guarding against 
 - confirm the recommended model routing is cost-effective in long sessions
 - validate whether runtime telemetry produces useful measurements without adding too much workflow overhead
 
+Track these runs with the [Dogfood protocol](dogfood/README.md). The first
+enforcement run is recorded at
+[dogfood/2026-12-opencode-qa-gate.md](dogfood/2026-12-opencode-qa-gate.md);
+generic, NestJS, and Rust feature-delivery runs are still required.
+
 ## Current Interpretation
 
 At the current stage, CodexMinimal should be treated as `local-ready beta`.

@@ -96,3 +96,6 @@ Use `scripts/validate_harness_runtime.py` to validate that:
 - active paths point to real files
 - the registry and current-work file agree
 - later stages are not marked active without the artifacts they require
+
+Use `scripts/report_telemetry.py --repo <path>` to summarize sessions, phase
+events, and tracker QA verdicts without an LLM. Add `--json` for machine output.

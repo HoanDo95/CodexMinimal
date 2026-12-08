@@ -2,6 +2,25 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.3.0] - 2026-12-08
+
+### Added
+
+- Claude Code adapter: `install.sh --target claude`, `.claude-plugin/` plugin and marketplace, `TaskCompleted` and `PreToolUse` QA hooks, and adapter docs
+- OpenCode adapter: server plugin with a commit QA gate, context reminder, three read-only subagents, and `/codexminimal/{qa,verify,idsd}` commands
+- project-scope OpenCode install (`--project`) that leaves the global config untouched
+- machine-checkable QA verdict validator with `--phase` scoping, bypass golden cases, and local benchmark
+- single `VERSION` source with `scripts/sync_versions.py` and release checks
+- `scripts/report_telemetry.py` for local telemetry and tracker verdict summaries
+- CI workflow covering readiness, evals, plugin typecheck, install smokes, and version consistency
+- dogfood protocol and evidence log under `docs/dogfood/`
+
+### Changed
+
+- `install.sh` and `uninstall.sh` support `claude`, `opencode` assets, and project scope
+- `check-codexminimal.sh` validates Claude hooks, OpenCode plugin/commands, project install, and version consistency
+- `release.sh` now checks version alignment and CHANGELOG coverage, with optional tagging
+
 ## Unreleased
 
 ### Added

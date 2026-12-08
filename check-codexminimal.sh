@@ -536,6 +536,43 @@ EOF
   rm -rf "$tmp_home"
 }
 
+run_telemetry_report_smoke() {
+  local tmp_home
+  tmp_home="$(mktemp -d "/tmp/codexminimal-telemetry-XXXXXX")"
+  mkdir -p "$tmp_home/docs/codexminimal/trackers"
+
+  cat > "$tmp_home/docs/codexminimal/current-work.json" <<'EOF'
+{"version": 1, "topic": "smoke", "status": "active", "currentStage": "verification", "currentPhase": "Phase 1", "trackerPath": "docs/codexminimal/trackers/tracker.md"}
+EOF
+
+  cat > "$tmp_home/docs/codexminimal/telemetry.json" <<'EOF'
+{"version": 1, "updatedAt": "2026-12-08T00:00:00Z", "sessions": [{"id": "s1"}], "phaseEvents": [{"phase": "Phase 1", "status": "verified"}]}
+EOF
+
+  cat > "$tmp_home/docs/codexminimal/trackers/tracker.md" <<'EOF'
+# Tracker
+
+## Phase 1
+
+### QA verdict
+
+- Verdict: PASS
+- AC-coverage: 1/1
+- Affected flows: checkout
+- Error-prone edge cases: empty cart
+- Test gaps: none
+EOF
+
+  if python3 scripts/report_telemetry.py --repo "$tmp_home" --json 2>/dev/null \
+      | grep -q '"PASS"'; then
+    pass "Telemetry report reads tracker verdicts"
+  else
+    fail "Telemetry report failed on a valid tracker"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
 run_opencode_project_smoke() {
   local tmp_home
   local project
@@ -622,7 +659,12 @@ EOF
     pass "Claude commit gate allows a commit with a PASS verdict"
   fi
 
-  sed -i 's/Verdict: PASS/Verdict: FAIL/' "$tmp_home/docs/codexminimal/trackers/tracker.md"
+  python3 - "$tmp_home/docs/codexminimal/trackers/tracker.md" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+path.write_text(path.read_text(encoding="utf-8").replace("Verdict: PASS", "Verdict: FAIL"), encoding="utf-8")
+PY
 
   if printf '{"cwd":"%s","task_subject":"Phase 1: implement","hook_event_name":"TaskCompleted"}' "$tmp_home" \
       | python3 "$hook" | grep -q '"decision": "block"'; then
@@ -646,8 +688,11 @@ echo "== CodexMinimal Local Readiness Check =="
 echo
 echo "== Root files =="
 check_file README.md
+check_file VERSION
 check_file install.sh
 check_file uninstall.sh
+check_file release.sh
+check_file .github/workflows/ci.yml
 check_file .codex-plugin/plugin.json
 check_file .claude-plugin/plugin.json
 check_file .claude-plugin/marketplace.json
@@ -662,6 +707,15 @@ check_file opencode-commands/idsd.md
 check_file templates/AGENTS.md
 check_nonempty_file README.md
 check_nonempty_file docs/idsd-architecture-report.html
+
+echo
+echo "== Version Consistency =="
+
+if python3 scripts/sync_versions.py --check >/dev/null 2>&1; then
+  pass "plugin manifests match VERSION"
+else
+  fail "plugin manifests do not match VERSION"
+fi
 
 echo
 echo "== Required core skills =="
@@ -796,6 +850,9 @@ DOCS=(
   docs/artifacts.md
   docs/harness-state.md
   docs/release-readiness-plan.md
+  docs/dogfood/README.md
+  docs/dogfood/template.md
+  docs/dogfood/2026-12-opencode-qa-gate.md
 )
 
 for file in "${DOCS[@]}"; do
@@ -857,6 +914,8 @@ PY_SCRIPTS=(
   scripts/bootstrap_docs_ai.py
   scripts/validate_context_map.py
   scripts/validate_qa_verdict.py
+  scripts/sync_versions.py
+  scripts/report_telemetry.py
   scripts/claude/qa_verdict_hook.py
   scripts/claude/commit_gate_hook.py
   scripts/bootstrap_harness_runtime.py
@@ -959,6 +1018,7 @@ if command -v python3 >/dev/null 2>&1; then
   run_qa_verdict_smoke
   run_claude_hook_smoke
   run_opencode_project_smoke
+  run_telemetry_report_smoke
 else
   warn "python3 not found, skipped IDSD helper smokes"
 fi

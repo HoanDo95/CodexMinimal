@@ -31,6 +31,11 @@ For future automation, prefer adapter output with JSON and a schema file over fr
 Use adapter evals only after validating the exact input/output contract for the selected runtime.
 The current bundled evals remain deterministic sample fixtures and do not require any external LLM tool.
 
+CI runs the readiness check, bundled sample evals, version consistency, OpenCode
+plugin typecheck, and Claude plugin validation on Ubuntu and macOS
+(`.github/workflows/ci.yml`). If a check is missing from CI, add it there before
+relying on it for release.
+
 Minimum eval-adapter contract:
 
 - input: case file, schema file, repo root, and explicit runtime selection

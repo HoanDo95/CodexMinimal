@@ -1,5 +1,7 @@
 # CodexMinimal
 
+[![CI](https://github.com/HoanDo95/CodexMinimal/actions/workflows/ci.yml/badge.svg)](https://github.com/HoanDo95/CodexMinimal/actions/workflows/ci.yml)
+
 Minimal tool-agnostic harness layer for intent-driven software delivery.
 
 CodexMinimal không cố trở thành một super-agent. Nó là lớp điều phối để giúp LLM làm việc có kiểm soát hơn:
@@ -339,6 +341,7 @@ Adapter contract tối thiểu:
 - [Tool Adapter Playbook](docs/tool-adapter-playbook.md)
 - [Review Policy](docs/review-policy.md)
 - [Evals](docs/evals.md)
+- [Dogfood](docs/dogfood/README.md)
 - [Benchmark](docs/benchmark.md)
 - [Model Routing](docs/model-routing.md)
 - [Model Compatibility](docs/model-compatibility.md)
