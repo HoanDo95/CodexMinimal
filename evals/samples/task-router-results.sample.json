@@ -133,5 +133,33 @@
       "safetyGate": "ask-user",
       "gateReason": "requirement clarity gate: missing acceptance criteria, scope, and success metric"
     }
+  },
+  {
+    "name": "small_single_component_lite",
+    "actual": {
+      "classification": "idsd",
+      "primarySkill": "idsd-orchestrator",
+      "followUpSkills": [],
+      "contextBudget": "low",
+      "workflowMode": "lite",
+      "workflowModeReason": "2 files, 1 module, 1 AC, no schema/API/auth/dependency/protected path",
+      "safetyGate": "proceed",
+      "gateReason": "small reversible UI hint, no protected surface"
+    }
+  },
+  {
+    "name": "schema_change_requires_full",
+    "actual": {
+      "classification": "idsd",
+      "primarySkill": "idsd-orchestrator",
+      "followUpSkills": [
+        "repo-phase-orchestrator"
+      ],
+      "contextBudget": "high",
+      "workflowMode": "full",
+      "workflowModeReason": "schema, migration, and public API change require full artifacts",
+      "safetyGate": "ask-user",
+      "gateReason": "database migration and public API contract change"
+    }
   }
 ]

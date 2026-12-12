@@ -39,6 +39,14 @@ Trace folders are written to:
 
 See [IDSD Usage Guide](idsd-usage-guide.md) for target-project usage.
 
+## Lite Work Package
+
+For small work that passes the lite rubric, one file holds intent, design, and QA:
+
+- `docs/codexminimal/lite/<topic>.md`
+
+See [Workflow Modes](workflow-modes.md). If scope grows, promote to full.
+
 ## Phase Plan
 
 Written by `repo-phase-orchestrator`:

@@ -2,6 +2,23 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.7.0] - 2026-12-12
+
+### Added
+
+- deterministic `lite` vs `full` workflow mode with required `modeSignals`
+- `scripts/validate_workflow_mode.py` and preflight/CLI enforcement
+- lite work package template with intent, design, and QA blocks in one file
+- `/codexminimal/lite` command and workflow mode smoke coverage
+- task-router schema fields `workflowMode` and `workflowModeReason`
+- lite/full golden cases
+
+### Changed
+
+- unknown or risky signals now default to full mode
+- scope growth in lite mode must promote to full and re-run gates
+- docs index includes workflow modes and lite artifacts
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

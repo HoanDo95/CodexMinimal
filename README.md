@@ -338,6 +338,7 @@ Adapter contract tối thiểu:
 - [Claude Code Adapter](docs/claude-code-adapter.md)
 - [Cheat Sheet](docs/cheat-sheet.md)
 - [Lifecycle Playbook](docs/lifecycle-playbook.md)
+- [Workflow Modes](docs/workflow-modes.md)
 - [Architecture](docs/architecture.md)
 - [Skills](docs/skills.md)
 - [Profiles](docs/profiles.md)

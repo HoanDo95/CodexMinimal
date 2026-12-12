@@ -118,6 +118,18 @@ def main() -> int:
     else:
         print("WARN: runtime registry/telemetry missing; runtime check skipped")
 
+    workflow = Path(__file__).resolve().parent / "validate_workflow_mode.py"
+    if workflow.is_file():
+        result = subprocess.run(
+            [sys.executable, str(workflow), "--repo", str(root)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            detail = (result.stdout or result.stderr).strip().replace("\n", "; ")
+            errors.append(f"workflow mode invalid: {detail}")
+
     if not args.runtime_only:
         changed = git_changed(root)
         patterns = protected_patterns(root)

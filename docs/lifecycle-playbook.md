@@ -42,6 +42,8 @@ In OpenCode, each prompt is a command under `/codexminimal/`:
 7. `14` extends the existing intent/design/QA/preflight hooks; never replace
    them with a second hook set.
 8. `15` is for repeated tasks only, not one-off requests.
+9. Small work that passes the lite rubric may use `/codexminimal/lite`; unknown
+   signals default to full.
 
 ## What These Prompts Do Not Do
 

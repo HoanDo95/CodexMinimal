@@ -44,7 +44,8 @@ python3 scripts/codexminimal.py verify --repo /path/to/repo --phase "Phase 2"
 2. `validate_harness_runtime.py` when runtime state exists
 3. `validate_intent_ready.py` for the active intent contract
 4. `validate_design_ready.py` for the active decision ledger
-5. `validate_qa_verdict.py --require-pass` when a tracker and phase are active
+5. `validate_workflow_mode.py` for lite/full mode consistency
+6. `validate_qa_verdict.py --require-pass` when a tracker and phase are active
 
 Exit code is non-zero when any check fails.
 

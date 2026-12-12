@@ -127,6 +127,8 @@ Continue CodexMinimal next phase.
   `/codexminimal/clarify` hoặc `python3 scripts/validate_intent_ready.py --repo .`
 - Chốt design trước phase plan:
   `/codexminimal/design` hoặc `python3 scripts/validate_design_ready.py --repo .`
+- Task nhỏ dùng lite mode:
+  `/codexminimal/lite` + `python3 scripts/validate_workflow_mode.py --repo .`
 - Ghi verdict máy đọc được trong tracker:
   `<!-- codexminimal:qa {json} -->` (xem `skills/repo-phase-orchestrator/assets/qa-verdict-block.md`)
 - Validate phase:

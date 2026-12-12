@@ -7,7 +7,6 @@ IDSD means Intent-Driven Spec Development in this repository. The goal is to red
 ## Requirement Clarity Gate
 
 IDSD does not start from a rough prompt. Before the intent contract is approved:
-
 1. Restate the requirement in 3-5 bullets.
 2. List at most 5 blocking questions. Each names why it matters and the default assumption.
 3. Record assumptions and non-goals.
@@ -68,6 +67,13 @@ questions, and explicit approval fields. Validate with:
 ```bash
 python3 scripts/validate_design_ready.py --repo .
 ```
+
+## Workflow Modes
+
+Small, single-module, reversible work may use lite mode with one file holding
+the intent, design, and QA blocks. The mode is selected by deterministic signals
+and validated; unknown signals default to full. See
+[Workflow Modes](workflow-modes.md).
 
 ## Core Idea
 

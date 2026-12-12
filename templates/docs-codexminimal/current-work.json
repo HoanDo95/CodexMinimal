@@ -8,6 +8,9 @@
   "phasePlanPath": "",
   "trackerPath": "",
   "executionWorkflow": "",
+  "workflowMode": "full",
+  "modeReason": "",
+  "modeSignals": {},
   "lastUpdated": "",
   "blockedBy": [],
   "openQuestions": []

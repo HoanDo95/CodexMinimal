@@ -14,6 +14,7 @@ Start here, then open only the page that matches the task.
 | Artifacts | [Artifacts](artifacts.md) | Intent, plan, tracker, QA block |
 | QA gate | [QA Gate Benchmark](benchmark-qa-gate.md) | Machine referee, hooks, baseline |
 | Lifecycle prompts | [Lifecycle Playbook](lifecycle-playbook.md) | 15 stage commands mapped to gates |
+| Workflow modes | [Workflow Modes](workflow-modes.md) | Lite vs full selection rubric |
 | Review policy | [Review Policy](review-policy.md) | External review guardrails |
 | Action risk | [Action Risk](action-risk.md) | Low/medium/high/critical decisions |
 | Evals | [Evals](evals.md) | Golden cases and CI checks |

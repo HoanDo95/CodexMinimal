@@ -883,6 +883,62 @@ PY
   rm -rf "$tmp_home"
 }
 
+run_workflow_mode_smoke() {
+  local tmp_home
+  local repo
+  tmp_home="$(mktemp -d "/tmp/codexminimal-mode-XXXXXX")"
+  repo="$tmp_home/repo"
+  mkdir -p "$repo/docs/codexminimal"
+
+  cat > "$repo/docs/codexminimal/current-work.json" <<'EOF'
+{"version": 1, "workflowMode": "lite", "modeReason": "one component, one AC", "modeSignals": {"files": 2, "modules": 1, "acceptanceCriteria": 1, "touchesApi": false, "touchesSchema": false, "touchesAuth": false, "addsDependency": false, "touchesProtected": false}}
+EOF
+
+  if python3 scripts/validate_workflow_mode.py --repo "$repo" >/dev/null 2>&1; then
+    pass "Workflow mode accepts a valid lite work item"
+  else
+    fail "Workflow mode rejected a valid lite work item"
+  fi
+
+  python3 - "$repo/docs/codexminimal/current-work.json" <<'PY'
+import json, sys
+from pathlib import Path
+p=Path(sys.argv[1]); d=json.loads(p.read_text()); d["modeSignals"]["files"]=5; p.write_text(json.dumps(d))
+PY
+
+  if python3 scripts/validate_workflow_mode.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Workflow mode allowed lite with too many files"
+  else
+    pass "Workflow mode blocks lite with too many files"
+  fi
+
+  python3 - "$repo/docs/codexminimal/current-work.json" <<'PY'
+import json, sys
+from pathlib import Path
+p=Path(sys.argv[1]); d=json.loads(p.read_text()); d["modeSignals"]["files"]=2; d["modeSignals"]["touchesSchema"]=True; p.write_text(json.dumps(d))
+PY
+
+  if python3 scripts/validate_workflow_mode.py --repo "$repo" >/dev/null 2>&1; then
+    fail "Workflow mode allowed lite with a schema change"
+  else
+    pass "Workflow mode blocks lite with a schema change"
+  fi
+
+  python3 - "$repo/docs/codexminimal/current-work.json" <<'PY'
+import json, sys
+from pathlib import Path
+p=Path(sys.argv[1]); d=json.loads(p.read_text()); d["workflowMode"]="full"; p.write_text(json.dumps(d))
+PY
+
+  if python3 scripts/validate_workflow_mode.py --repo "$repo" >/dev/null 2>&1; then
+    pass "Workflow mode accepts full mode"
+  else
+    fail "Workflow mode rejected full mode"
+  fi
+
+  rm -rf "$tmp_home"
+}
+
 run_telemetry_report_smoke() {
   local tmp_home
   tmp_home="$(mktemp -d "/tmp/codexminimal-telemetry-XXXXXX")"
@@ -1057,6 +1113,7 @@ check_file opencode-plugin/package.json
 check_file opencode-plugin/src/index.ts
 check_file opencode-commands/clarify.md
 check_file opencode-commands/design.md
+check_file opencode-commands/lite.md
 check_file opencode-commands/01-prd.md
 check_file opencode-commands/09-security-audit.md
 check_file opencode-commands/13-commit.md
@@ -1065,6 +1122,7 @@ check_file opencode-commands/qa.md
 check_file opencode-commands/verify.md
 check_file opencode-commands/idsd.md
 check_file skills/repo-phase-orchestrator/assets/qa-verdict-block.md
+check_file skills/idsd-orchestrator/assets/lite-package.template.md
 check_file templates/AGENTS.md
 check_nonempty_file README.md
 check_nonempty_file docs/idsd-architecture-report.html
@@ -1220,6 +1278,7 @@ DOCS=(
   docs/dogfood/2026-12-intent-gate.md
   docs/dogfood/2026-12-design-gate.md
   docs/lifecycle-playbook.md
+  docs/workflow-modes.md
 )
 
 for file in "${DOCS[@]}"; do
@@ -1283,6 +1342,7 @@ PY_SCRIPTS=(
   scripts/validate_qa_verdict.py
   scripts/validate_intent_ready.py
   scripts/validate_design_ready.py
+  scripts/validate_workflow_mode.py
   scripts/preflight_commit.py
   scripts/codexminimal.py
   scripts/sync_versions.py
@@ -1390,6 +1450,7 @@ if command -v python3 >/dev/null 2>&1; then
   run_preflight_smoke
   run_intent_gate_smoke
   run_design_gate_smoke
+  run_workflow_mode_smoke
   run_claude_hook_smoke
   run_opencode_project_smoke
   run_telemetry_report_smoke

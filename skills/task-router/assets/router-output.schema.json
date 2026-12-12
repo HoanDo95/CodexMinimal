@@ -8,6 +8,8 @@
     "recommendedModel",
     "recommendedEffort",
     "contextBudget",
+    "workflowMode",
+    "workflowModeReason",
     "safetyGate",
     "gateReason",
     "nextAction"
@@ -82,6 +84,18 @@
         "high"
       ]
     },
+    "workflowMode": {
+      "type": "string",
+      "enum": [
+        "lite",
+        "full"
+      ],
+      "description": "Lite only when every rubric signal is known and safe"
+    },
+    "workflowModeReason": {
+      "type": "string",
+      "description": "One line naming the signals that selected the mode"
+    },
     "safetyGate": {
       "type": "string",
       "enum": [
@@ -89,8 +103,7 @@
         "ask-user",
         "blocked"
       ]
-    },
-    "gateReason": {
+    },    "gateReason": {
       "type": "string",
       "description": "One line naming the highest-risk action behind the gate decision"
     },

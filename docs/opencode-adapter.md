@@ -87,6 +87,7 @@ Set `CODEXMINIMAL_PYTHON` to change the interpreter and
 |---|---|
 | `/codexminimal/clarify` | Restate a rough request, ask blocking questions, and get explicit approval |
 | `/codexminimal/design` | Draft architecture decisions and get explicit design approval |
+| `/codexminimal/lite` | Run the lite work package only when the deterministic rubric passes |
 | `/codexminimal/qa` | Run the post-execution QA gate: ticket AC vs diff, affected flows, edge cases, verdict |
 | `/codexminimal/verify` | Validate the active phase verdict before commit or advance |
 | `/codexminimal/idsd` | Start an IDSD intent package for a feature |

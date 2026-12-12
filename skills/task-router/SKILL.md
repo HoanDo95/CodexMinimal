@@ -108,6 +108,7 @@ Use these references when the corresponding output field is needed:
 - `references/model-routing.md`
 - `references/safety-gates.md`
 - `references/context-budget.md`
+- `references/workflow-modes.md`
 
 ## Output Format
 
@@ -126,6 +127,11 @@ One of:
 - low
 - medium
 - high
+
+### Workflow mode
+`lite` or `full`, with a one-line reason. Use `lite` only when every rubric
+signal is known and safe; otherwise `full`. Never infer lite from task size in
+prose alone.
 
 ### Safety gate and why
 Gate, one of:
