@@ -99,3 +99,4 @@ Use `scripts/validate_harness_runtime.py` to validate that:
 
 Use `scripts/report_telemetry.py --repo <path>` to summarize sessions, phase
 events, and tracker QA verdicts without an LLM. Add `--json` for machine output.
+See [Evidence](evidence.md) for how telemetry, dogfood, and benchmarks fit together.

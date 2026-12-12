@@ -1,6 +1,6 @@
 {
   "name": "codexminimal-opencode-plugin",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "CodexMinimal QA gate for OpenCode: block commits without a PASS verdict, inject QA context, and register reviewer subagents.",
   "type": "module",
   "exports": {

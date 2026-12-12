@@ -137,6 +137,9 @@ codexminimal-reviewer on the current diff."
 - OpenCode global permissions are merged into agent permissions and can appear
   after the agent's own rules. The plugin re-checks reviewer and senior QA
   restrictions in the permission hook so the subagents stay read-only.
+- The plugin filters profile skills by `docs/ai/stack-profile.md`: a `nestjs`
+  profile hides `rust-*` skills and a `rust` profile hides `nestjs-*` skills.
+  This keeps unrelated stack descriptions out of the session context.
 
 ## Not Supported
 

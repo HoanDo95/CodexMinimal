@@ -1279,6 +1279,7 @@ DOCS=(
   docs/dogfood/2026-12-design-gate.md
   docs/lifecycle-playbook.md
   docs/workflow-modes.md
+  docs/evidence.md
 )
 
 for file in "${DOCS[@]}"; do

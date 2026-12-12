@@ -349,6 +349,7 @@ Adapter contract tối thiểu:
 - [Review Policy](docs/review-policy.md)
 - [Evals](docs/evals.md)
 - [Dogfood](docs/dogfood/README.md)
+- [Evidence](docs/evidence.md)
 - [Benchmark](docs/benchmark.md)
 - [Model Routing](docs/model-routing.md)
 - [Model Compatibility](docs/model-compatibility.md)

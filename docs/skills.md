@@ -44,6 +44,11 @@ This is a hard readiness gate enforced by `check-codexminimal.sh`. Use `referenc
 - `rust-code-reviewer`: inspect Rust code or diffs without editing
 - `rust-refactor-guardian`: manage risky Rust structural changes with impact and rollback boundaries
 
+The OpenCode plugin filters profile skills by the active stack in
+`docs/ai/stack-profile.md`: a `nestjs` project hides `rust-*` skills and a
+`rust` project hides `nestjs-*` skills. Files stay installed; only the session
+context is filtered.
+
 ## Selection Rule
 
 Pick one primary skill for the current step.

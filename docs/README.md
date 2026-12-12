@@ -19,6 +19,7 @@ Start here, then open only the page that matches the task.
 | Action risk | [Action Risk](action-risk.md) | Low/medium/high/critical decisions |
 | Evals | [Evals](evals.md) | Golden cases and CI checks |
 | Dogfood | [Dogfood](dogfood/README.md) | Real-repository evidence protocol |
+| Evidence | [Evidence](evidence.md) | Telemetry, dogfood, benchmark, usage measurement |
 | Release | [Release Readiness](release-readiness-plan.md) | Remaining validation work |
 | Codex adapter | `../.codex-plugin/plugin.json` | Manifest and skills surface |
 | OpenCode adapter | [OpenCode Adapter](opencode-adapter.md) | Plugin, hooks, agents, commands |

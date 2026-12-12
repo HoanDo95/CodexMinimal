@@ -2,6 +2,24 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- OpenCode plugin filters profile skills by `docs/ai/stack-profile.md`, hiding `rust-*` in a NestJS project and `nestjs-*` in a Rust project
+- canonical `docs/evidence.md` for telemetry, dogfood, benchmark, and usage measurement
+- stack-aware filtering note in the OpenCode adapter docs
+
+### Changed
+
+- `agent-cards.md` is now a terse role index instead of long duplicated prompts
+- docs index and harness-state link to the canonical evidence page
+
+### Notes
+
+- Profile skill files are not deleted yet. Measure real usage first; the runtime
+  filter removes the context cost without a breaking rename.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added
