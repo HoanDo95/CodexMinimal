@@ -78,7 +78,7 @@
     "name": "nestjs_bug_fix",
     "actual": {
       "classification": "bug-fix",
-      "primarySkill": "nestjs-bug-fixer",
+      "primarySkill": "bug-fixer",
       "followUpSkills": [
         "project-indexer"
       ],
@@ -114,7 +114,7 @@
     "name": "rust_bug_fix",
     "actual": {
       "classification": "bug-fix",
-      "primarySkill": "rust-bug-fixer",
+      "primarySkill": "bug-fixer",
       "followUpSkills": [
         "project-indexer"
       ],

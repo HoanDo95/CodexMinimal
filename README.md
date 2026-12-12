@@ -62,7 +62,7 @@ Task nhỏ có thể dùng **lite mode**: một file chứa intent + design + QA
 | Nền tảng | Cài đặt | Enforcement |
 |---|---|---|
 | **Codex CLI** | `bash install.sh` hoặc `.codex-plugin/` | skills + plugin surface; native execution |
-| **OpenCode** | `bash install.sh --target opencode` | plugin permission/context hooks, 5 subagents, 21 commands |
+| **OpenCode** | `bash install.sh --target opencode` | plugin permission/context hooks, 5 subagents, 6 operational commands (+ optional 15-prompt pack) |
 | **Claude Code** | `bash install.sh --target claude` hoặc `/plugin install codexminimal --marketplace HoanDo95/CodexMinimal` | plugin `TaskCompleted` + `PreToolUse` hooks, 5 agents, 14 skills |
 | **Cả ba** | `bash install.sh --target all` | cùng state format, adapter riêng |
 
@@ -72,7 +72,13 @@ Project scope cho OpenCode:
 CODEXMINIMAL_INSTALL_PROFILES=nestjs bash install.sh --target opencode --project /path/to/repo
 ```
 
-OpenCode có 21 commands: 15 prompt theo giai đoạn (`/codexminimal/01-prd` … `15-skill`) cộng với `/codexminimal/clarify`, `design`, `lite`, `qa`, `verify`, `idsd`. Xem [Lifecycle Playbook](docs/lifecycle-playbook.md) và [Workflow Modes](docs/workflow-modes.md).
+OpenCode mặc định cài 6 command vận hành: `/codexminimal/clarify`, `design`, `lite`, `qa`, `verify`, `idsd`. Prompt pack 15 giai đoạn là optional để giảm menu/context:
+
+```bash
+CODEXMINIMAL_INSTALL_PROMPTS=1 bash install.sh --target opencode
+```
+
+Xem [Lifecycle Playbook](docs/lifecycle-playbook.md) và [Workflow Modes](docs/workflow-modes.md).
 
 ## Khác biệt so với harness native
 
@@ -193,11 +199,9 @@ Dùng khi requirement mới, chưa rõ, hoặc thay đổi behavior. Mục tiêu
 ```mermaid
 flowchart LR
     A[task-router] --> B{active profile?}
-    B -->|nestjs| C[nestjs-bug-fixer]
-    B -->|rust| D[rust-bug-fixer]
+    B -->|nestjs / rust| C[bug-fixer]
     B -->|generic| E[normal debug / execution path]
     C --> F[project-indexer]
-    D --> F
     E --> F
 ```
 
@@ -208,7 +212,7 @@ Dùng khi đã có failing test, runtime error, compiler error, panic, regressio
 ```mermaid
 flowchart LR
     A[task-router] --> B{review surface}
-    B -->|profile-aware review| C[nestjs-code-reviewer or rust-code-reviewer]
+    B -->|profile-aware review| C[code-reviewer]
     B -->|independent adapter pass| D[external review adapter]
     D --> E[review evidence]
 ```
@@ -220,10 +224,8 @@ Dùng khi cần findings-only hoặc muốn thêm một lượt review độc l�
 ```mermaid
 flowchart LR
     A[task-router] --> B{active profile?}
-    B -->|nestjs| C[nestjs-refactor-guardian]
-    B -->|rust| D[rust-refactor-guardian]
+    B -->|nestjs / rust| C[refactor-guardian]
     C --> E[project-indexer]
-    D --> E
 ```
 
 Dùng khi move/rename/split module, đổi folder structure hoặc chạm vào boundary dễ gây regression.
@@ -233,8 +235,8 @@ Dùng khi move/rename/split module, đổi folder structure hoặc chạm vào b
 | Profile | Khi nào dùng | Skills |
 |---|---|---|
 | `generic` | default, không áp framework assumption | core skills |
-| `nestjs` | repo NestJS hoặc user chọn NestJS | `nestjs-tdd-builder`, `nestjs-bug-fixer`, `nestjs-code-reviewer`, `nestjs-refactor-guardian` |
-| `rust` | repo Rust hoặc user chọn Rust | `rust-tdd-builder`, `rust-bug-fixer`, `rust-code-reviewer`, `rust-refactor-guardian` |
+| `nestjs` | repo NestJS hoặc user chọn NestJS | `tdd-builder`, `bug-fixer`, `code-reviewer`, `refactor-guardian` + NestJS references |
+| `rust` | repo Rust hoặc user chọn Rust | `tdd-builder`, `bug-fixer`, `code-reviewer`, `refactor-guardian` + Rust references |
 
 Design rule:
 

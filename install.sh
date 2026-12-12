@@ -94,16 +94,16 @@ CORE_SKILLS=(
   security-audit
 )
 NESTJS_PROFILE_SKILLS=(
-  nestjs-tdd-builder
-  nestjs-bug-fixer
-  nestjs-code-reviewer
-  nestjs-refactor-guardian
+  tdd-builder
+  bug-fixer
+  code-reviewer
+  refactor-guardian
 )
 RUST_PROFILE_SKILLS=(
-  rust-tdd-builder
-  rust-bug-fixer
-  rust-code-reviewer
-  rust-refactor-guardian
+  tdd-builder
+  bug-fixer
+  code-reviewer
+  refactor-guardian
 )
 
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
@@ -157,6 +157,14 @@ if profile_requested "rust"; then
   ACTIVE_PROFILES+=("rust")
 fi
 
+UNIQUE_SKILLS=()
+for skill in "${INSTALL_SKILLS[@]}"; do
+  if [[ " ${UNIQUE_SKILLS[*]} " != *" $skill "* ]]; then
+    UNIQUE_SKILLS+=("$skill")
+  fi
+done
+INSTALL_SKILLS=("${UNIQUE_SKILLS[@]}")
+
 for skill in "${INSTALL_SKILLS[@]}"; do
   skill_dir="$ROOT_DIR/skills/$skill"
 
@@ -204,6 +212,17 @@ install_into() {
     mkdir -p "$(dirname "$target")"
     cp "$src" "$target"
   done < "$ROOT_DIR/skill-assets.manifest"
+
+  local existing name
+  for existing in "$dest_skills_dir"/*; do
+    [[ -d "$existing" ]] || continue
+    [[ -f "$existing/$MARKER_FILE" ]] || continue
+    name="$(basename "$existing")"
+    if [[ " ${INSTALL_SKILLS[*]} " != *" $name "* ]]; then
+      rm -rf "$existing"
+      echo "Removed obsolete managed skill: $name"
+    fi
+  done
 }
 
 install_opencode_assets() {
@@ -238,7 +257,12 @@ install_opencode_assets() {
   echo "Installing OpenCode commands into $command_dest ..."
   rm -rf "$command_dest"
   mkdir -p "$command_dest"
-  cp "$command_src"/*.md "$command_dest/"
+  for name in clarify design idsd lite qa verify; do
+    cp "$command_src/$name.md" "$command_dest/"
+  done
+  if [[ "${CODEXMINIMAL_INSTALL_PROMPTS:-0}" == "1" ]]; then
+    cp "$command_src"/[0-9][0-9]-*.md "$command_dest/"
+  fi
   printf 'CodexMinimal\n' > "$command_dest/$MARKER_FILE"
 }
 

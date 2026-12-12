@@ -995,7 +995,7 @@ run_opencode_project_smoke() {
   fi
 
   if [[ -f "$project/.opencode/skills/task-router/SKILL.md" \
-      && -f "$project/.opencode/skills/nestjs-tdd-builder/SKILL.md" \
+      && -f "$project/.opencode/skills/tdd-builder/SKILL.md" \
       && -f "$project/.opencode/plugins/codexminimal/package.json" \
       && -f "$project/.opencode/commands/codexminimal/qa.md" ]]; then
     pass "OpenCode project install writes scoped skills, plugin, and commands"
@@ -1163,17 +1163,17 @@ echo
 echo "== Optional profile skills =="
 
 NESTJS_PROFILE_SKILLS=(
-  nestjs-tdd-builder
-  nestjs-bug-fixer
-  nestjs-code-reviewer
-  nestjs-refactor-guardian
+  tdd-builder
+  bug-fixer
+  code-reviewer
+  refactor-guardian
 )
 
 RUST_PROFILE_SKILLS=(
-  rust-tdd-builder
-  rust-bug-fixer
-  rust-code-reviewer
-  rust-refactor-guardian
+  tdd-builder
+  bug-fixer
+  code-reviewer
+  refactor-guardian
 )
 
 OPTIONAL_SKILLS=(

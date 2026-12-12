@@ -35,19 +35,20 @@ This is a hard readiness gate enforced by `check-codexminimal.sh`. Use `referenc
 
 ## Optional Execution Profiles
 
-- `nestjs-tdd-builder`: implement clear behavior with tests first
-- `nestjs-bug-fixer`: reproduce, isolate, fix, and regression-test a specific bug
-- `nestjs-code-reviewer`: inspect code or diffs without editing
-- `nestjs-refactor-guardian`: manage risky structural changes with impact and rollback boundaries
-- `rust-tdd-builder`: implement clear Rust behavior with tests first
-- `rust-bug-fixer`: reproduce, isolate, fix, and regression-test a specific Rust bug
-- `rust-code-reviewer`: inspect Rust code or diffs without editing
-- `rust-refactor-guardian`: manage risky Rust structural changes with impact and rollback boundaries
+One shared set, with stack references:
 
-The OpenCode plugin filters profile skills by the active stack in
-`docs/ai/stack-profile.md`: a `nestjs` project hides `rust-*` skills and a
-`rust` project hides `nestjs-*` skills. Files stay installed; only the session
-context is filtered.
+- `tdd-builder`: implement clear behavior with tests first
+- `bug-fixer`: reproduce, isolate, fix, and regression-test a specific bug
+- `code-reviewer`: inspect code or diffs without editing
+- `refactor-guardian`: manage risky structural changes with impact and rollback boundaries
+
+Each skill reads `references/nestjs/` or `references/rust/` based on
+`docs/ai/stack-profile.md`; the files are not duplicated per stack.
+
+The profile skills are shared across stacks: `tdd-builder`, `bug-fixer`,
+`code-reviewer`, and `refactor-guardian` read `references/nestjs/` or
+`references/rust/` based on `docs/ai/stack-profile.md`. There is no per-stack
+skill duplication.
 
 ## Selection Rule
 
@@ -58,10 +59,8 @@ Inside IDSD, select `solution_challenger`, `system_designer`, and `senior_qa` as
 Add follow-up skills only when the workflow naturally chains into a later step, such as:
 
 - `idsd-orchestrator -> repo-phase-orchestrator -> project-indexer`
-- `nestjs-bug-fixer -> project-indexer`
-- `nestjs-refactor-guardian -> project-indexer`
-- `rust-bug-fixer -> project-indexer`
-- `rust-refactor-guardian -> project-indexer`
+- `bug-fixer -> project-indexer`
+- `refactor-guardian -> project-indexer`
 
 ## Deterministic Helpers
 

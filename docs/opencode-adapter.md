@@ -21,7 +21,13 @@ The install writes:
 ```text
 $OPENCODE_HOME/skills/<name>/SKILL.md        routing, IDSD, planning, profiles
 $OPENCODE_HOME/plugins/codexminimal/          QA gate plugin (auto-loaded)
-$OPENCODE_HOME/commands/codexminimal/         /codexminimal/qa, /codexminimal/verify, /codexminimal/idsd
+$OPENCODE_HOME/commands/codexminimal/         6 operational commands
+```
+
+The 15-prompt lifecycle pack is optional to keep the command menu small:
+
+```bash
+CODEXMINIMAL_INSTALL_PROMPTS=1 bash install.sh --target opencode
 ```
 
 Project-level skills are also possible by copying `skills/<name>/` into
@@ -137,9 +143,9 @@ codexminimal-reviewer on the current diff."
 - OpenCode global permissions are merged into agent permissions and can appear
   after the agent's own rules. The plugin re-checks reviewer and senior QA
   restrictions in the permission hook so the subagents stay read-only.
-- The plugin filters profile skills by `docs/ai/stack-profile.md`: a `nestjs`
-  profile hides `rust-*` skills and a `rust` profile hides `nestjs-*` skills.
-  This keeps unrelated stack descriptions out of the session context.
+- Profile skills are shared: `tdd-builder`, `bug-fixer`, `code-reviewer`, and
+  `refactor-guardian` read `references/nestjs/` or `references/rust/` from the
+  active `docs/ai/stack-profile.md`, so there is no per-stack skill duplication.
 
 ## Not Supported
 

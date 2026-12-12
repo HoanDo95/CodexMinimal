@@ -61,22 +61,16 @@ Choose exactly one primary skill for the current step:
 - project-init
 - project-indexer
 - repo-phase-orchestrator
-- nestjs-tdd-builder
-- nestjs-bug-fixer
-- nestjs-code-reviewer
-- nestjs-refactor-guardian
-- rust-tdd-builder
-- rust-bug-fixer
-- rust-code-reviewer
-- rust-refactor-guardian
+- tdd-builder
+- bug-fixer
+- code-reviewer
+- refactor-guardian
 
 Add follow-up skills only when the workflow naturally chains into a later step, for example:
 
 - `idsd-orchestrator -> repo-phase-orchestrator -> project-indexer`
-- `nestjs-bug-fixer -> project-indexer`
-- `nestjs-refactor-guardian -> project-indexer`
-- `rust-bug-fixer -> project-indexer`
-- `rust-refactor-guardian -> project-indexer`
+- `bug-fixer -> project-indexer`
+- `refactor-guardian -> project-indexer`
 
 ## Pre-Implementation Sequence
 

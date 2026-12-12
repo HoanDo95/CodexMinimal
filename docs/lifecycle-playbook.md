@@ -4,7 +4,8 @@ Fifteen stage prompts, mapped onto CodexMinimal's gates. The prompts produce
 artifacts; the gates decide whether the work may advance. A prompt alone never
 overrides an unapproved intent or design.
 
-In OpenCode, each prompt is a command under `/codexminimal/`:
+In OpenCode, each prompt is a command under `/codexminimal/`. Install the
+optional pack with `CODEXMINIMAL_INSTALL_PROMPTS=1 bash install.sh --target opencode`.
 
 ```text
 /codexminimal/01-prd billing refunds
@@ -23,7 +24,7 @@ In OpenCode, each prompt is a command under `/codexminimal/`:
 | 07 | MCP server | `/codexminimal/07-mcp-server` | integration; secrets via env |
 | 08 | Database | `/codexminimal/08-database` | migration + rollback evidence |
 | 09 | Security audit | `/codexminimal/09-security-audit` | `security-audit` skill, read-only |
-| 10 | Debug | `/codexminimal/10-debug` | `nestjs-bug-fixer` / `rust-bug-fixer` |
+| 10 | Debug | `/codexminimal/10-debug` | `bug-fixer` |
 | 11 | E2E test | `/codexminimal/11-e2e-test` | test evidence; stack-specific |
 | 12 | Dead code | `/codexminimal/12-dead-code` | refactor guardian evidence |
 | 13 | Commit | `/codexminimal/13-commit` | commit gate, preflight |

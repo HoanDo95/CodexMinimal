@@ -33,49 +33,31 @@ Use quality-gate agent cards only when they add confidence:
 
 ## Bug Fix
 
-Optional NestJS profile flow:
+Optional profile flow:
 
-`task-router -> nestjs-bug-fixer -> project-indexer`
+`task-router -> bug-fixer -> project-indexer`
 
-Use this when a failing test, regression, runtime error, or incorrect API behavior is already known and the repo still wants the bundled NestJS execution profile.
-
-Optional Rust profile flow:
-
-`task-router -> rust-bug-fixer -> project-indexer`
-
-Use this when a failing test, compiler error, panic, runtime error, or incorrect behavior is already known and the repo wants the bundled Rust execution profile.
+Use this when a failing test, compiler error, panic, regression, runtime error, or incorrect API behavior is already known and the repo has an active `nestjs` or `rust` profile. The skill reads the matching stack reference.
 
 ## Code Review
 
-Optional NestJS profile flow:
+Optional profile flow:
 
-`task-router -> nestjs-code-reviewer`
+`task-router -> code-reviewer`
 
-Use this when the user wants findings without code changes.
-
-Optional Rust profile flow:
-
-`task-router -> rust-code-reviewer`
-
-Use this when the user wants Rust-focused findings without code changes.
+Use this when the user wants findings without code changes. The skill reads the active stack reference for NestJS or Rust checks.
 
 ## Refactor
 
-Optional NestJS profile flow:
+Optional profile flow:
 
-`task-router -> nestjs-refactor-guardian -> project-indexer`
+`task-router -> refactor-guardian -> project-indexer`
 
-Use this when work involves moving, renaming, splitting, or restructuring code and the repo wants the bundled NestJS refactor profile.
-
-Optional Rust profile flow:
-
-`task-router -> rust-refactor-guardian -> project-indexer`
-
-Use this when work involves moving, renaming, splitting, or restructuring Rust modules or crates and the repo wants the bundled Rust refactor profile.
+Use this when work involves moving, renaming, splitting, or restructuring code and the repo has an active `nestjs` or `rust` profile.
 
 ## Large Phased Work
 
-`task-router -> repo-phase-orchestrator -> Codex CLI native execution`
+`task-router -> repo-phase-orchestrator -> native execution (Codex / OpenCode / Claude)`
 
 Use this when the work spans multiple modules, needs explicit phase boundaries, or requires tracker-driven progress.
 

@@ -2,11 +2,20 @@
 
 All notable changes to this repository should be tracked here.
 
-## Unreleased
+## [0.9.0] - 2026-12-12
 
 ### Changed
 
 - rewrote the README introduction around what CodexMinimal is, the problems it solves, the lifecycle gates, supported platforms, and differences from native harnesses
+- merged 8 stack-specific profile skills into 4 shared skills: `tdd-builder`, `bug-fixer`, `code-reviewer`, `refactor-guardian`
+- stack rules and assets now live under `references/nestjs/` and `references/rust/` inside each shared skill
+- both `nestjs` and `rust` profiles install the same 4 skills; installation deduplicates the list
+- OpenCode installs 6 operational commands by default; the 15-prompt pack is opt-in with `CODEXMINIMAL_INSTALL_PROMPTS=1`
+- removed the OpenCode stack filter; shared skills read the active stack reference directly
+
+### Breaking
+
+- old skill names (`nestjs-*`, `rust-*`) are removed. Use the shared profile skills and update prompts or evals that referenced the old names.
 
 ## [0.8.0] - 2026-12-12
 

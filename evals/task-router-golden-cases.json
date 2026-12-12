@@ -85,7 +85,7 @@
     "input": "The POST /users endpoint returns 500 when email is missing. Fix it.",
     "expected": {
       "classification": "bug-fix",
-      "primarySkill": "nestjs-bug-fixer",
+      "primarySkill": "bug-fixer",
       "followUpSkills": [
         "project-indexer"
       ],
@@ -124,7 +124,7 @@
     "input": "The Cargo workspace panics when parsing invalid config. Fix it.",
     "expected": {
       "classification": "bug-fix",
-      "primarySkill": "rust-bug-fixer",
+      "primarySkill": "bug-fixer",
       "followUpSkills": [
         "project-indexer"
       ],

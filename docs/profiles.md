@@ -46,29 +46,20 @@ Generic core should still index and plan using neutral areas:
 - configuration
 - tests
 
-## NestJS Profile
+## Shared Profile Skills
 
-When the active profile is `nestjs`, CodexMinimal may use:
+When the active profile is `nestjs` or `rust`, CodexMinimal may use the same
+four profile skills:
 
-- `nestjs-tdd-builder`
-- `nestjs-bug-fixer`
-- `nestjs-code-reviewer`
-- `nestjs-refactor-guardian`
+- `tdd-builder`
+- `bug-fixer`
+- `code-reviewer`
+- `refactor-guardian`
 
-These are optional profile skills, not part of the generic harness contract.
-The default feature workflow remains `idsd-orchestrator`, even when a stack profile is active.
-
-## Rust Profile
-
-When the active profile is `rust`, CodexMinimal may use:
-
-- `rust-tdd-builder`
-- `rust-bug-fixer`
-- `rust-code-reviewer`
-- `rust-refactor-guardian`
-
-These are optional profile skills, not part of the generic harness contract.
-The default feature workflow remains `idsd-orchestrator`, even when a stack profile is active.
+Each skill reads `references/nestjs/` or `references/rust/` based on
+`docs/ai/stack-profile.md`. These are optional profile skills, not part of the
+generic harness contract. The default feature workflow remains
+`idsd-orchestrator`, even when a stack profile is active.
 
 ## Install Modes
 

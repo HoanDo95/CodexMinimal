@@ -48,8 +48,8 @@ CodexMinimal routes each step through one primary skill.
 When the work naturally spans multiple steps, the router may recommend a follow-up chain, such as:
 
 - `idsd-orchestrator -> repo-phase-orchestrator -> Codex CLI native execution -> verification -> project-indexer`
-- `nestjs-bug-fixer -> project-indexer`
-- `rust-bug-fixer -> project-indexer`
+- `bug-fixer -> project-indexer`
+- `bug-fixer -> project-indexer`
 
 This keeps individual skills narrow without losing end-to-end workflow support.
 

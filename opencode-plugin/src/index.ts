@@ -191,19 +191,6 @@ Report findings in severity order with file and line references. Return a
 verdict of APPROVE, REQUEST CHANGES, or BLOCKED with required changes, test gaps,
 and protected-file concerns. Do not modify files.`
 
-function activeStack(root: string): "nestjs" | "rust" | "generic" {
-  const profile = join(root, "docs", "ai", "stack-profile.md")
-  if (!existsSync(profile)) return "generic"
-  try {
-    const text = readFileSync(profile, "utf8")
-    if (/- `nestjs`/i.test(text)) return "nestjs"
-    if (/- `rust`/i.test(text)) return "rust"
-  } catch {
-    return "generic"
-  }
-  return "generic"
-}
-
 export default Plugin.define({
   id: "codexminimal.qa-gate",
   async setup(ctx) {
@@ -403,16 +390,6 @@ export default Plugin.define({
           { action: "glob", resource: "*", effect: "allow" },
         ]
       })
-    })
-
-    await ctx.skill.transform((editor) => {
-      const stack = activeStack(ctx.location.directory)
-      if (stack === "generic") return
-      for (const skill of editor.list()) {
-        const id = String(skill.id)
-        if (stack === "nestjs" && id.startsWith("rust-")) editor.remove(id)
-        if (stack === "rust" && id.startsWith("nestjs-")) editor.remove(id)
-      }
     })
   },
 })

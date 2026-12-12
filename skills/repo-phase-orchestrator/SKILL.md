@@ -87,7 +87,7 @@ Do not use for:
     - verdict must be PASS / FAIL / BLOCKED; gate with `scripts/validate_qa_verdict.py --tracker <path> --phase "<phase>" --require-pass`
     - if FAIL or BLOCKED, fix and re-verify, do not advance
 16. After a PASS verdict, run mandatory review:
-    - reviewer skill for the active profile (`nestjs-code-reviewer`, `rust-code-reviewer`, or `reviewer` agent card for generic) in findings-only mode
+    - reviewer skill for the active profile (`code-reviewer`, `code-reviewer`, or `reviewer` agent card for generic) in findings-only mode
     - verdict must be APPROVE, REQUEST CHANGES, or BLOCKED with required changes, test gaps, and protected-file concerns
     - if REQUEST CHANGES or BLOCKED, fix and re-review; do not advance
 17. Update tracker status, failures, fixes, intent alignment, QA verdict, review verdict, and next phase.

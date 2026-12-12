@@ -38,14 +38,10 @@
         "idsd-orchestrator",
         "project-init",
         "project-indexer",
-        "nestjs-tdd-builder",
-        "nestjs-bug-fixer",
-        "nestjs-code-reviewer",
-        "nestjs-refactor-guardian",
-        "rust-tdd-builder",
-        "rust-bug-fixer",
-        "rust-code-reviewer",
-        "rust-refactor-guardian",
+        "tdd-builder",
+        "bug-fixer",
+        "code-reviewer",
+        "refactor-guardian",
         "repo-phase-orchestrator"
       ]
     },
@@ -57,14 +53,10 @@
           "idsd-orchestrator",
           "project-init",
           "project-indexer",
-          "nestjs-tdd-builder",
-          "nestjs-bug-fixer",
-          "nestjs-code-reviewer",
-          "nestjs-refactor-guardian",
-          "rust-tdd-builder",
-          "rust-bug-fixer",
-          "rust-code-reviewer",
-          "rust-refactor-guardian",
+          "tdd-builder",
+          "bug-fixer",
+          "code-reviewer",
+          "refactor-guardian",
           "repo-phase-orchestrator"
         ]
       }
@@ -103,7 +95,8 @@
         "ask-user",
         "blocked"
       ]
-    },    "gateReason": {
+    },
+    "gateReason": {
       "type": "string",
       "description": "One line naming the highest-risk action behind the gate decision"
     },
