@@ -2,6 +2,12 @@
 
 All notable changes to this repository should be tracked here.
 
+## Unreleased
+
+### Changed
+
+- rewrote the README introduction around what CodexMinimal is, the problems it solves, the lifecycle gates, supported platforms, and differences from native harnesses
+
 ## [0.8.0] - 2026-12-12
 
 ### Added
