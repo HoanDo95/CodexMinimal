@@ -2,6 +2,14 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.9.1] - 2026-12-12
+
+### Changed
+
+- trimmed lifecycle prompts 03, 04, 06, 09, and 13 to call the canonical skill/gate instead of repeating its instructions
+- agent cards now separate runtime subagents from conceptual IDSD roles
+- prompt pack remains opt-in; default OpenCode install stays at 6 commands
+
 ## [0.9.0] - 2026-12-12
 
 ### Changed

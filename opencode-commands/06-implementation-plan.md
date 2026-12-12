@@ -1,14 +1,8 @@
 ---
-description: Tạo kế hoạch triển khai theo từng bước kiểm chứng được
+description: Tạo phase plan và tracker từ spec đã duyệt
 ---
 Tạo kế hoạch triển khai cho spec/PRD đã duyệt: $ARGUMENTS
 
-Quy tắc:
+Dùng `repo-phase-orchestrator`: chia bước sao cho app vẫn build/chạy sau mỗi bước, ghi file/thay đổi/cách kiểm chứng, đánh dấu migration/dependency, đặt rủi ro lên trước, ước lượng S/M/L.
 
-- Sắp thứ tự các bước sao cho app vẫn build và chạy được sau MỖI bước
-- Mỗi bước: file nào bị chạm, thay đổi gì, kiểm chứng bằng cách nào
-- Đánh dấu bước cần migration hoặc dependency mới
-- Đặt phần rủi ro và mơ hồ nhất lên trước
-- Ước lượng mỗi bước: S / M / L
-
-Xuất ra một chuỗi build được đánh số để người dùng chạy từng bước một và nói "go" giữa các bước. Chỉ tạo phase plan sau khi `codexminimal:design` đã approved.
+Tạo phase plan + tracker và cập nhật runtime state. Không tạo plan nếu `codexminimal:design` chưa approved.

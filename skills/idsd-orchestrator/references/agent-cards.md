@@ -1,7 +1,16 @@
 # Agent Cards
 
-Runtime subagents live in `agents/` (Claude) and are registered by the OpenCode
-plugin. These cards are the short role contract; keep them terse.
+Runtime subagents live in `agents/` and are registered by the Claude/OpenCode
+plugins:
+
+- `requirements-analyst`
+- `senior-qa`
+- `verifier`
+- `reviewer`
+- `security-auditor`
+
+The remaining cards are conceptual roles used by IDSD and phase planning; they
+do not have a standalone runtime agent. Keep them terse.
 
 ## Requirements Analyst
 
