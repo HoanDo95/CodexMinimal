@@ -2,6 +2,22 @@
 
 All notable changes to this repository should be tracked here.
 
+## [0.6.0] - 2026-12-12
+
+### Added
+
+- 15-command lifecycle prompt pack (`/codexminimal/01-prd` through `/codexminimal/15-skill`)
+- lifecycle playbook mapping each prompt to a CodexMinimal gate or artifact
+- core `security-audit` skill with checklist and report template
+- `codexminimal-security-auditor` subagent for Claude Code and OpenCode
+- read-only security shell allowlist for audit commands (`npm audit`, `cargo audit`, `pip-audit`)
+
+### Changed
+
+- `security-audit` is now a core skill in install and readiness checks
+- OpenCode commands include the full lifecycle pack
+- docs index and adapter pages list the new commands and agents
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

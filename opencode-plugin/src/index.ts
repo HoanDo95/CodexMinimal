@@ -100,7 +100,6 @@ function designReady(root: string): { ok: boolean; detail: string } {
 }
 
 const REQUIREMENTS_ANALYST_SYSTEM = `You are the CodexMinimal Requirements Analyst.
-
 Restate the request in 3-5 bullets, list at most 5 blocking questions (each with
 why it matters and the default assumption), and state assumptions and non-goals.
 Write the codexminimal:intent block with status draft or clarified. Do not edit
@@ -155,6 +154,17 @@ export function qaStatus(directory: string): QaStatus {
     detail: (result.stdout || result.stderr || "").trim(),
   }
 }
+
+const SECURITY_AUDITOR_SYSTEM = `You are the CodexMinimal Security Auditor.
+
+Map trust boundaries first: public routes, auth, admin routes, background jobs,
+uploads, and third-party callbacks. Check secrets, injection, authz/IDOR, input
+and upload validation, multi-tenant isolation, dependency CVEs, CORS/CSP and
+cookie flags, rate limits, idempotency/replay, and sensitive logging.
+
+For each finding report severity, file:line, attack path, impact, evidence, and
+the smallest fix. Separate critical fixes from tickets. Redact secrets. Do not
+edit files unless explicitly asked, and do not run destructive payloads.`
 
 const SENIOR_QA_SYSTEM = `You are the CodexMinimal Senior QA gate.
 Read the ticket acceptance criteria and the PR or working diff. Map every AC to
@@ -322,6 +332,25 @@ export default Plugin.define({
           { action: "read", resource: "*", effect: "allow" },
           { action: "grep", resource: "*", effect: "allow" },
           { action: "glob", resource: "*", effect: "allow" },
+        ]
+      })
+
+      editor.update("codexminimal-security-auditor", (agent) => {
+        agent.description = "CodexMinimal Security Auditor: read-only audit for auth, payments, secrets, injection, IDOR, uploads, dependencies, and rate limits"
+        agent.mode = "subagent"
+        agent.system = SECURITY_AUDITOR_SYSTEM
+        agent.permissions = [
+          { action: "edit", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "deny" },
+          { action: "shell", resource: "git diff*", effect: "allow" },
+          { action: "shell", resource: "git log*", effect: "allow" },
+          { action: "shell", resource: "git show*", effect: "allow" },
+          { action: "shell", resource: "git status*", effect: "allow" },
+          { action: "shell", resource: "npm audit*", effect: "allow" },
+          { action: "shell", resource: "pnpm audit*", effect: "allow" },
+          { action: "shell", resource: "yarn audit*", effect: "allow" },
+          { action: "shell", resource: "cargo audit*", effect: "allow" },
+          { action: "shell", resource: "pip-audit*", effect: "allow" },
         ]
       })
 

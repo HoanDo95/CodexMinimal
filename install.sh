@@ -91,6 +91,7 @@ CORE_SKILLS=(
   project-init
   project-indexer
   repo-phase-orchestrator
+  security-audit
 )
 NESTJS_PROFILE_SKILLS=(
   nestjs-tdd-builder

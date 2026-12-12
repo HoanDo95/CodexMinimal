@@ -121,6 +121,8 @@ Continue CodexMinimal next phase.
 
 ## QA Gate Nhớ Nhanh
 
+- Lifecycle prompt pack:
+  `/codexminimal/01-prd` … `/codexminimal/15-skill` (xem `docs/lifecycle-playbook.md`)
 - Làm rõ requirement trước khi code:
   `/codexminimal/clarify` hoặc `python3 scripts/validate_intent_ready.py --repo .`
 - Chốt design trước phase plan:

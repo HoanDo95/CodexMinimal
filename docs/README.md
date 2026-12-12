@@ -13,6 +13,7 @@ Start here, then open only the page that matches the task.
 | Runtime state | [Harness State](harness-state.md) | `current-work.json`, registry, telemetry |
 | Artifacts | [Artifacts](artifacts.md) | Intent, plan, tracker, QA block |
 | QA gate | [QA Gate Benchmark](benchmark-qa-gate.md) | Machine referee, hooks, baseline |
+| Lifecycle prompts | [Lifecycle Playbook](lifecycle-playbook.md) | 15 stage commands mapped to gates |
 | Review policy | [Review Policy](review-policy.md) | External review guardrails |
 | Action risk | [Action Risk](action-risk.md) | Low/medium/high/critical decisions |
 | Evals | [Evals](evals.md) | Golden cases and CI checks |

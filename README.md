@@ -66,6 +66,7 @@ Core mặc định không assume repo là NestJS hay Rust. Active profile nên �
 | `project-init` | bootstrap hoặc sync `AGENTS.md`, `docs/ai`, `docs/codexminimal` |
 | `project-indexer` | tạo/cập nhật index để LLM không scan repo rộng |
 | `repo-phase-orchestrator` | tạo phase plan, tracker và runtime state |
+| `security-audit` | audit bảo mật read-only: auth, payments, secrets, injection, IDOR, deps |
 
 IDSD có thêm quality-gate agent cards dùng có điều kiện:
 
@@ -336,6 +337,7 @@ Adapter contract tối thiểu:
 - [OpenCode Adapter](docs/opencode-adapter.md)
 - [Claude Code Adapter](docs/claude-code-adapter.md)
 - [Cheat Sheet](docs/cheat-sheet.md)
+- [Lifecycle Playbook](docs/lifecycle-playbook.md)
 - [Architecture](docs/architecture.md)
 - [Skills](docs/skills.md)
 - [Profiles](docs/profiles.md)

@@ -25,6 +25,7 @@ This is a hard readiness gate enforced by `check-codexminimal.sh`. Use `referenc
 - `project-init`: create or sync `AGENTS.md`, `docs/ai`, `docs/codexminimal`, durable rules, protected-file guidance, and user-mediated repeat-feedback learning state
 - `project-indexer`: build or repair compact repository indexes and `context-map.json`
 - `repo-phase-orchestrator`: write phase plans, maintain trackers, refresh harness runtime state, and hand off execution
+- `security-audit`: read-only security review for auth, payments, secrets, injection, IDOR, uploads, dependencies, rate limits, and logging
 
 ## Profile Boundary
 

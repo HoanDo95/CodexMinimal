@@ -1052,10 +1052,15 @@ check_file agents/requirements-analyst.md
 check_file agents/senior-qa.md
 check_file agents/verifier.md
 check_file agents/reviewer.md
+check_file agents/security-auditor.md
 check_file opencode-plugin/package.json
 check_file opencode-plugin/src/index.ts
 check_file opencode-commands/clarify.md
 check_file opencode-commands/design.md
+check_file opencode-commands/01-prd.md
+check_file opencode-commands/09-security-audit.md
+check_file opencode-commands/13-commit.md
+check_file opencode-commands/15-skill.md
 check_file opencode-commands/qa.md
 check_file opencode-commands/verify.md
 check_file opencode-commands/idsd.md
@@ -1082,6 +1087,7 @@ CORE_SKILLS=(
   project-init
   project-indexer
   repo-phase-orchestrator
+  security-audit
 )
 
 for skill in "${CORE_SKILLS[@]}"; do
@@ -1213,6 +1219,7 @@ DOCS=(
   docs/dogfood/2026-12-opencode-qa-gate.md
   docs/dogfood/2026-12-intent-gate.md
   docs/dogfood/2026-12-design-gate.md
+  docs/lifecycle-playbook.md
 )
 
 for file in "${DOCS[@]}"; do

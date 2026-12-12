@@ -90,12 +90,14 @@ Set `CODEXMINIMAL_PYTHON` to change the interpreter and
 | `/codexminimal/qa` | Run the post-execution QA gate: ticket AC vs diff, affected flows, edge cases, verdict |
 | `/codexminimal/verify` | Validate the active phase verdict before commit or advance |
 | `/codexminimal/idsd` | Start an IDSD intent package for a feature |
+| `/codexminimal/01-prd` … `/codexminimal/15-skill` | Lifecycle prompt pack; see [Lifecycle Playbook](lifecycle-playbook.md) |
 
 ## Subagents
 
 | Agent | Use |
 |---|---|
 | `codexminimal-requirements-analyst` | Restate the request, ask blocking questions, and wait for approval |
+| `codexminimal-security-auditor` | Read-only audit for auth, payments, secrets, injection, IDOR, uploads, dependencies, and rate limits |
 | `codexminimal-senior-qa` | AC coverage, affected flows, error-prone edge cases, PASS/FAIL/BLOCKED |
 | `codexminimal-verifier` | Run native checks, record command evidence, coverage and server-parity gaps |
 | `codexminimal-reviewer` | Findings-only review with severity and file references |

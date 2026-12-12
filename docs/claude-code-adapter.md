@@ -69,6 +69,7 @@ The plugin ships four agents under `agents/`:
 | Agent | Use |
 |---|---|
 | `codexminimal-requirements-analyst` | Restate the request, ask blocking questions, wait for approval |
+| `codexminimal-security-auditor` | Read-only security audit with severity and file references |
 | `codexminimal-senior-qa` | AC coverage, affected flows, edge cases, verdict |
 | `codexminimal-verifier` | Run checks and report command evidence and gaps |
 | `codexminimal-reviewer` | Findings-only review with severity and file references |
